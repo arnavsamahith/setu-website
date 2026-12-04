@@ -1,0 +1,123 @@
+---
+import Base from "../layouts/Base.astro";
+import RoomConsole from "../components/RoomConsole.astro";
+import Hardware from "../components/Hardware.astro";
+import Engines from "../components/Engines.astro";
+import Behaviours from "../components/Behaviours.astro";
+import Icon from "../components/Icon.astro";
+const days = [
+  { d: "Day 1", t: "Find every point", b: "Sensors, meter and edge controller come online. SETU learns each AC's remote codes and maps every circuit." },
+  { d: "Days 2 to 10", t: "Nudge gently, inside the band", b: "Set points move a little within the comfort band so SETU can see how fast each room warms and cools. Nobody notices." },
+  { d: "Days 10 to 13", t: "Fit each room's model", b: "A thermal model per room and an efficiency curve per AC, checked by forecasting the next day." },
+  { d: "Day 14", t: "Write the building's data model", b: "A standard Brick model of the building is generated, and full control starts." },
+];
+const ladder = [
+  ["Planning ahead with the building model", "normal operation"],
+  ["Learned schedule", "if the model or forecast is unavailable"],
+  ["Fixed schedule", "if learning data is unavailable"],
+  ["Plain thermostat at 24 °C", "if the edge controller has a fault"],
+];
+const standards = [
+  { icon: "grid", n: "OpenADR 3.0", b: "Utility grid events in and out." },
+  { icon: "building", n: "BACnet", b: "Speaks to building management systems, so a building can grow into one later without replacing anything." },
+  { icon: "report", n: "Brick data model", b: "Every sensor and device described the same way, in every building." },
+  { icon: "meter", n: "Modbus and DLMS", b: "Existing VRF systems, inverters and smart meters." },
+];
+---
+<Base title="Product" description="How SETU works: room sensors, a panel meter and an edge controller, six engines on one building model, and a safety layer that a person's override always beats.">
+  <section class="section intro">
+    <div class="wrap cols">
+      <div>
+        <span class="eyebrow">Product</span>
+        <h1>A building management system for buildings that never had one</h1>
+      </div>
+      <p class="lead">Split ACs, ceiling fans, a single meter and a caretaker. That describes most of India's offices, bank branches, hostels, schools and clinics. SETU is built for exactly that, at around a tenth of the cost of a conventional building management retrofit.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="rc">
+    <div class="wrap">
+      <div class="head"><h2 id="rc">The room view</h2><p class="lead">What SETU decided in one open-office room, every 15 minutes, on a spring weekday in Delhi. Compare it with the same room run the normal way.</p></div>
+      <RoomConsole />
+    </div>
+  </section>
+
+  <section class="section" id="hardware" aria-labelledby="hw">
+    <div class="wrap">
+      <div class="head"><h2 id="hw">What we install</h2><p class="lead">About ₹180 per m² installed, against ₹1,000 to ₹2,000 per m² for a conventional building management retrofit.</p></div>
+      <Hardware />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="cm">
+    <div class="wrap">
+      <div class="head"><h2 id="cm">It sets itself up in 14 days</h2><p class="lead">No engineer on site after installation day. This is what makes SETU affordable at the scale of thousands of small buildings.</p></div>
+      <ol class="timeline">
+        {days.map((d) => <li><span class="num cap">{d.d}</span><h3>{d.t}</h3><p class="small muted">{d.b}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="en">
+    <div class="wrap">
+      <div class="head"><h2 id="en">Six engines, one building model</h2></div>
+      <Engines />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="sf">
+    <div class="wrap twocol">
+      <div>
+        <h2 id="sf">Safe by design</h2>
+        <p class="body">A safety layer checks every command against the comfort band, equipment limits and the 24 °C rule before it reaches a device. If something fails, SETU steps down a ladder. It never fails to off.</p>
+        <ul class="privacy small">
+          <li><Icon name="radar" size={20} /><span><strong>No cameras.</strong> Presence comes from radar, which sees that someone is there, not who.</span></li>
+          <li><Icon name="wifi" size={20} /><span><strong>Works offline.</strong> Control runs on site and stores 30 days of data if the internet drops.</span></li>
+          <li><Icon name="shield" size={20} /><span><strong>People win.</strong> A person's override always beats the automation, and teaches the room.</span></li>
+        </ul>
+      </div>
+      <ol class="ladder">
+        {ladder.map((l, i) => <li style={`margin-left:${i * 24}px`}><strong>{l[0]}</strong><span class="cap">{l[1]}</span></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="bh">
+    <div class="wrap">
+      <div class="head"><h2 id="bh">Rules made for Indian buildings</h2></div>
+      <Behaviours />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="st">
+    <div class="wrap">
+      <div class="head"><h2 id="st">Open standards, no lock-in</h2></div>
+      <ul class="std">
+        {standards.map((s) => <li><Icon name={s.icon} size={24} /><h3>{s.n}</h3><p class="small muted">{s.b}</p></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s7); align-items: end; }
+  .intro h1 { max-width: 18ch; }
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); }
+  .timeline li { padding-top: var(--s4); border-top: 2px solid rgb(var(--leaf) / 0.4); display: grid; gap: var(--s2); align-content: start; }
+  .timeline li:last-child { border-top-color: rgb(var(--leaf)); }
+  .timeline .cap { color: rgb(var(--leaf)); font-weight: 600; }
+  .timeline h3 { font-size: var(--t-lead); }
+  .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: center; }
+  .twocol .body { margin: var(--s4) 0 var(--s5); }
+  .privacy { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  .privacy li { display: grid; grid-template-columns: auto 1fr; gap: var(--s3); color: var(--text-2); }
+  .privacy :global(svg) { color: rgb(var(--leaf)); }
+  .privacy strong { color: var(--text); }
+  .ladder { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .ladder li { display: grid; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--fill); }
+  .ladder li:first-child { border-color: rgb(var(--leaf) / 0.4); background: rgb(var(--leaf) / 0.06); }
+  .std { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s6); }
+  .std li { display: grid; gap: var(--s2); align-content: start; color: rgb(var(--leaf)); }
+  .std h3 { font-size: var(--t-lead); color: var(--text); }
+  @media (max-width: 960px) { .cols, .twocol { grid-template-columns: 1fr; gap: var(--s5); } .timeline, .std { grid-template-columns: 1fr 1fr; } .ladder li { margin-left: 0 !important; } }
+  @media (max-width: 560px) { .timeline, .std { grid-template-columns: 1fr; } }
+</style>

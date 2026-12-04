@@ -1,0 +1,137 @@
+---
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+interface Props { title: string; description: string; }
+const { title, description } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const nav = [
+  { href: "/product", label: "Product" },
+  { href: "/proof", label: "Proof" },
+  { href: "/utilities", label: "For utilities" },
+];
+const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's everyday buildings" : `${title} | SETU`;
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.png" />
+    <meta name="theme-color" content="#f7f5f0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip sr-only" href="#main">Skip to content</a>
+    <header class="site-header" data-header>
+      <div class="wrap bar">
+        <a href="/" class="home" aria-label="SETU home"><Logo /></a>
+        <nav aria-label="Main">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a href="/contact" class="btn btn-primary btn-sm cta">Book a building assessment</a>
+        <button class="menu" aria-expanded="false" aria-controls="mobile-nav" data-menu>
+          <span class="sr-only">Menu</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+        </button>
+      </div>
+      <div id="mobile-nav" class="mobile" hidden>
+        <ul class="wrap">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/contact">Book a building assessment</a></li>
+        </ul>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap cols">
+        <div class="brand">
+          <Logo />
+          <p class="small muted">Comfort-first energy control for India's everyday buildings: offices, bank branches, hostels, schools, clinics and housing societies.</p>
+        </div>
+        <div>
+          <h4>Product</h4>
+          <ul>
+            <li><a href="/product">How SETU works</a></li>
+            <li><a href="/product#hardware">What we install</a></li>
+            <li><a href="/#plans">SETU Lite, Kit and Grid</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Evidence</h4>
+          <ul>
+            <li><a href="/proof">How we measure</a></li>
+            <li><a href="/proof#limits">What we do not claim</a></li>
+            <li><a href="/utilities">For utilities</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Talk to us</h4>
+          <ul>
+            <li><a href="/contact">Book a building assessment</a></li>
+            <li><a href="/contact#pilot">Join the pilot programme</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap base cap">
+        <span>Built on open standards: IMAC (National Building Code 2016), BACnet, Brick, Modbus, OpenADR, IPMVP.</span>
+        <span>© 2026 SETU</span>
+      </div>
+    </footer>
+    <script>
+      const header = document.querySelector("[data-header]");
+      const onScroll = () => header?.classList.toggle("scrolled", window.scrollY > 8);
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      const btn = document.querySelector<HTMLButtonElement>("[data-menu]");
+      const panel = document.getElementById("mobile-nav");
+      btn?.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!open));
+        if (panel) panel.hidden = open;
+      });
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }, { rootMargin: "0px 0px -10% 0px" });
+      document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
+
+<style>
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgb(var(--paper) / 0.96); transition: box-shadow 200ms var(--ease-ui); }
+  .site-header:global(.scrolled) { box-shadow: 0 1px 0 var(--line); }
+  .bar { display: flex; align-items: center; gap: var(--s6); height: var(--s8); }
+  .home { text-decoration: none; }
+  nav { margin-left: auto; }
+  nav ul { display: flex; gap: var(--s6); list-style: none; margin: 0; padding: 0; }
+  nav a { color: var(--text-2); text-decoration: none; font-size: var(--t-small); font-weight: 500; }
+  nav a:hover, nav a[aria-current="page"] { color: var(--text); }
+  nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
+  .menu { display: none; margin-left: auto; background: none; border: 0; padding: var(--s2); cursor: pointer; }
+  .mobile ul { list-style: none; padding-top: var(--s2); padding-bottom: var(--s4); margin: 0; display: grid; gap: var(--s1); }
+  .mobile a { display: block; padding: var(--s3) 0; color: var(--text); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--line); }
+  @media (max-width: 860px) {
+    nav, .cta { display: none; }
+    .menu { display: block; }
+  }
+  .skip:focus { position: fixed; top: var(--s2); left: var(--s2); width: auto; height: auto; clip: auto; background: rgb(var(--white)); padding: var(--s2) var(--s3); z-index: 100; }
+
+  .site-footer { border-top: 1px solid var(--line); padding: var(--s8) 0 var(--s6); margin-top: 0; }
+  .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: var(--s6); }
+  .brand p { margin-top: var(--s4); max-width: 36ch; }
+  .site-footer h4 { font-size: var(--t-small); color: var(--text-2); font-weight: 500; margin-bottom: var(--s3); }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .site-footer li a { color: var(--text); text-decoration: none; font-size: var(--t-small); }
+  .site-footer li a:hover { text-decoration: underline; }
+  .base { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line); }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } .brand { grid-column: 1 / -1; } }
+</style>

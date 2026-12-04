@@ -1,0 +1,420 @@
+---
+import floor from "../data/floor_office_delhi.json";
+import orders from "../data/fdd_work_orders_office_delhi.json";
+import matrix from "../data/matrix_4x4.json";
+import fleet from "../data/fleet_100_buildings.json";
+import room from "../data/room_day_office_delhi.json";
+import summary from "../data/summary.json";
+
+const zones = (floor as any).zones as any[];
+const occupied = zones.filter((z) => z.ppl > 0);
+const inBand = occupied.filter((z) => z.inBand).length;
+const co2ok = zones.filter((z) => z.co2ok).length;
+const kSetu = zones.reduce((a, z) => a + z.kwhSetu, 0), kBase = zones.reduce((a, z) => a + z.kwhBase, 0);
+const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
+const billBaseM = o.bill_base_rs / 12, billSetuM = o.bill_setu_rs / 12;
+const netMonthly = (o.rs_saved_yr - o.saas_rs_yr) / 12;
+const month = 5;
+const recovered = Math.min(o.capex_rs, netMonthly * month);
+const lakh = (v: number) => `₹${(v / 1e5).toFixed(1)} L`;
+const flex = (fleet as any[])[0];
+const dr = (summary as any).dr_event;
+const S = (room as any).setu.frames, N = (room as any).normal.frames;
+const nowF = S[46]; // 11:45
+const roomSave = 1 - (room as any).setu.metrics.kwh / (room as any).normal.metrics.kwh;
+const typeName: Record<string, string> = { open_office: "Open office", meeting_room: "Meeting room", cabin: "Cabin" };
+const counters: Record<string, number> = {};
+const named = zones.map((z) => { counters[z.type] = (counters[z.type] ?? 0) + 1; return { ...z, name: `${typeName[z.type]} ${counters[z.type]}` }; });
+const W = (orders as any[]).map((w) => ({ ...w, room: named[w.zone]?.name ?? `Room ${w.zone}` }));
+const people = [
+  { key: "fm", role: "Facility manager", who: "Runs the building day to day, often without an engineering degree.", action: "Fix the top work order first.", device: "Laptop" },
+  { key: "owner", role: "Owner or finance lead", who: "Pays the bill and signs off the spend.", action: "Download the savings report for the bank or the ESG audit.", device: "Tablet" },
+  { key: "occ", role: "People in the building", who: "Staff, students, customers. No app needed: WhatsApp or a QR code.", action: "One tap, and the room listens.", device: "Phone" },
+  { key: "grid", role: "Utility or aggregator", who: "Needs load it can count on in the evening peak.", action: "Dispatch flexibility like a power plant.", device: "Grid desk" },
+];
+// feeder map dots (deterministic layout)
+const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f] }));
+---
+<section class="section" id="screens" aria-labelledby="screens-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">One data model, four screens</span>
+      <h2 id="screens-title">Everyone sees only what they act on</h2>
+      <p class="lead">The same building data drives every screen, so every screen agrees on every number. Each one ends in an action with a rupee or kilowatt value. These are working screens: tap them.</p>
+    </div>
+    <div class="layout" data-stake>
+      <div class="people" role="tablist" aria-label="Choose a person">
+        {people.map((p, i) => (
+          <button role="tab" id={`tab-${p.key}`} aria-controls={`pane-${p.key}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-tab={p.key}>
+            <span class="cap">{p.device}</span>
+            <strong>{p.role}</strong>
+            <span class="who small">{p.who}</span>
+            <span class="act small">{p.action}</span>
+          </button>
+        ))}
+      </div>
+      <div class="stage">
+        <!-- Facility manager: laptop -->
+        <div class="pane" role="tabpanel" id="pane-fm" aria-labelledby="tab-fm" data-pane="fm">
+          <div class="laptop">
+            <div class="screen">
+              <div class="app">
+                <div class="appbar"><strong>SETU</strong><span>Reference office, New Delhi</span><span class="num">Today 15:00</span></div>
+                <div class="kpis">
+                  <div><strong class="num">{Math.round(kSetu).toLocaleString("en-IN")} kWh</strong><span>rooms so far today, {Math.round((1 - kSetu / kBase) * 100)}% below normal</span></div>
+                  <div><strong class="num">{inBand}/{occupied.length}</strong><span>occupied rooms in comfort band</span></div>
+                  <div><strong class="num">{co2ok}/{zones.length}</strong><span>rooms with healthy air</span></div>
+                  <div><strong class="num" data-open>{W.length}</strong><span>open work orders</span></div>
+                </div>
+                <div class="fm-body">
+                  <div>
+                    <span class="lbl">All 40 rooms <i class="sw ok"></i>in band <i class="sw empty"></i>empty</span>
+                    <div class="map" data-map>
+                      {named.map((z) => (
+                        <button class={`cell ${z.ppl === 0 ? "empty" : z.inBand && z.co2ok ? "ok" : "drift"}`} data-room={`${z.name}: ${z.ppl === 0 ? "empty, set back" : `${z.air.toFixed(1)} °C, ${z.ppl} people, CO₂ ${z.co2} ppm`}`} aria-label={z.name}></button>
+                      ))}
+                    </div>
+                    <p class="roomline" data-roomline>Hover or tap a room.</p>
+                  </div>
+                  <div>
+                    <span class="lbl">Work orders, ranked by rupees</span>
+                    <ul class="orders">
+                      {W.sort((a, b) => b.rs_per_month - a.rs_per_month).map((w) => (
+                        <li data-order>
+                          <div>
+                            <strong>{w.room} AC: {w.action.split(";")[0].toLowerCase()}</strong>
+                            <span class="num">{Math.round(w.efficiency_loss_pct)}% efficiency lost · ₹{w.rs_per_month.toLocaleString("en-IN")}/month · found in {w.detection_days} days</span>
+                          </div>
+                          <button class="mini" data-assign>Assign</button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="base"></div>
+          </div>
+        </div>
+
+        <!-- Owner: tablet -->
+        <div class="pane" role="tabpanel" id="pane-owner" aria-labelledby="tab-owner" data-pane="owner" hidden>
+          <div class="tablet">
+            <div class="screen">
+              <div class="app owner">
+                <div class="appbar"><strong>SETU</strong><span>Owner view</span><span>This month</span></div>
+                <div class="own-grid">
+                  <div class="bill">
+                    <span class="lbl">Electricity bill this month</span>
+                    <div class="bars">
+                      <div class="bar"><span class="num">{lakh(billBaseM)}</span><i style={`height:${100}%`} class="b-base"></i><span>Without SETU</span></div>
+                      <div class="bar"><span class="num">{lakh(billSetuM)}</span><i style={`height:${(billSetuM / billBaseM) * 100}%`} class="b-setu"></i><span>Actual</span></div>
+                      <div class="saved"><strong class="num">{lakh(billBaseM - billSetuM)}</strong><span>saved this month</span></div>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="lbl">Energy use per m² a year</span>
+                    <strong class="big num">{Math.round(o.EPI_base)} to {Math.round(o.EPI_setu)} kWh</strong>
+                    <div class="epi"><i style={`width:${(o.EPI_setu / 200) * 100}%`}></i><b style={`left:${(179 / 200) * 100}%`}></b></div>
+                    <span class="note">Tick marks the national benchmark for offices (179)</span>
+                    <span class="lbl pt">Payback, month {month} of {Math.round(o.payback_months)}</span>
+                    <div class="epi"><i style={`width:${(recovered / o.capex_rs) * 100}%`}></i></div>
+                    <span class="note num">{lakh(o.capex_rs)} invested · {lakh(recovered)} back so far</span>
+                    <div class="pair">
+                      <div><strong class="num">{Math.round(o.tCO2_saved)} t</strong><span>CO₂ avoided a year</span></div>
+                      <div><strong class="num">{Math.round(o.water_kL_saved)} kL</strong><span>water saved a year</span></div>
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-primary btn-sm dl" data-download>Download savings report (CSV)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Occupant: phone -->
+        <div class="pane" role="tabpanel" id="pane-occ" aria-labelledby="tab-occ" data-pane="occ" hidden>
+          <div class="phone">
+            <div class="screen">
+              <div class="app occ" data-vote>
+                <div class="speaker"></div>
+                <span class="lbl">Open office 1</span>
+                <strong class="q">How is the room right now?</strong>
+                <div class="votes">
+                  <button data-v="hot"><i class="vd hot"></i>Too warm</button>
+                  <button data-v="ok"><i class="vd ok"></i>Just right</button>
+                  <button data-v="cold"><i class="vd cold"></i>Too cold</button>
+                </div>
+                <div class="state num">
+                  <span>{nowF.air.toFixed(1)} °C · CO₂ {nowF.co2} ppm</span>
+                  <span>Air quality good · AC at {nowF.target?.toFixed(1) ?? "off"} °C</span>
+                </div>
+                <p class="reply" data-reply>Your vote is pooled with others over the week. The room learns, at most 0.25 °C a day.</p>
+                <div class="nudge">This room used {Math.round(roomSave * 100)}% less electricity than a normal building today.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Utility: monitor -->
+        <div class="pane" role="tabpanel" id="pane-grid" aria-labelledby="tab-grid" data-pane="grid" hidden>
+          <div class="monitor">
+            <div class="screen">
+              <div class="app gridapp">
+                <div class="appbar"><strong>SETU Grid</strong><span>Feeder desk</span><span class="num" data-gstate>Ready</span></div>
+                <div class="g-body">
+                  <div>
+                    <span class="lbl">100 SETU buildings on 4 feeders</span>
+                    <svg viewBox="0 0 320 160" class="feeder" data-feeder aria-hidden="true">
+                      <rect x="6" y="72" width="18" height="18" rx="2" fill="rgb(var(--ink) / 0.7)"/>
+                      {feeders.map((f) => (
+                        <g>
+                          <path d={`M 24 81 C 50 81 50 ${f.y} 76 ${f.y} H 316`} fill="none" stroke="rgb(var(--ink) / 0.35)" stroke-width="1.5"/>
+                          {Array.from({ length: f.n }, (_, i) => <circle cx={84 + i * (228 / f.n)} cy={f.y} r="3.4" class="bdot" />)}
+                        </g>
+                      ))}
+                    </svg>
+                  </div>
+                  <div class="g-side">
+                    <strong class="big num">{flex.P10.toFixed(1)} MW</strong>
+                    <span class="note">firm flexibility at 17:00 on a hot weekday, exceeded in 9 of 10 cases (typical {flex.P50.toFixed(1)} MW)</span>
+                    <div class="req"><span>Request: shed {flex.P10.toFixed(1)} MW, 17:00 to 19:00</span></div>
+                    <button class="btn btn-primary btn-sm" data-dispatch>Dispatch via OpenADR</button>
+                  </div>
+                </div>
+                <div class="g-chart">
+                  <span class="lbl">Reference office on an event day, kW <i class="sw base"></i>normal building <i class="sw setu"></i>SETU <i class="sw ev"></i>SETU with event</span>
+                  <svg viewBox="0 0 600 120" class="evchart" data-evchart aria-hidden="true"></svg>
+                  <span class="note" data-gnote>Event window 17:00 to 19:00. Rooms in band during events: {dr.in_band_pct_during_event.toFixed(0)}%.</span>
+                </div>
+              </div>
+            </div>
+            <div class="stand"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--s7); align-items: center; }
+  .people { display: grid; gap: var(--s2); }
+  .people button {
+    all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: var(--s1);
+    padding: var(--s4); border-radius: var(--r-md); border: 1px solid transparent;
+    transition: background-color 200ms var(--ease-ui), border-color 200ms var(--ease-ui);
+  }
+  .people button:hover { background: var(--fill); }
+  .people button[aria-selected="true"] { background: var(--fill); border-color: var(--line-strong); }
+  .people button:focus-visible { outline: 2px solid rgb(var(--leaf)); }
+  .people .who { color: var(--text-2); }
+  .people .act { color: rgb(var(--leaf)); font-weight: 500; display: none; }
+  .people button[aria-selected="true"] .act { display: block; }
+  .stage { min-height: 560px; display: grid; place-items: center; background: rgb(var(--leaf) / 0.05); border-radius: var(--r-lg); padding: var(--s7) var(--s5); }
+  .pane { width: 100%; display: grid; place-items: center; animation: enter 500ms var(--ease-enter) both; }
+  .pane[hidden] { display: none; }
+  @keyframes enter { from { opacity: 0; transform: translateY(12px) scale(0.99); } }
+
+  /* device frames */
+  .screen { background: rgb(var(--paper)); overflow: hidden; }
+  .laptop { width: 100%; max-width: 760px; }
+  .laptop .screen { border: 12px solid #1f2627; border-bottom-width: 16px; border-radius: 14px 14px 0 0; aspect-ratio: 16 / 10; }
+  .laptop .base { height: 14px; background: linear-gradient(#cfd3d0, #a9aeab); border-radius: 0 0 14px 14px; margin: 0 -6%; position: relative; }
+  .laptop .base::before { content: ""; position: absolute; left: 50%; top: 0; width: 16%; height: 6px; transform: translateX(-50%); background: rgb(var(--ink) / 0.15); border-radius: 0 0 8px 8px; }
+  .tablet { width: 100%; max-width: 640px; }
+  .tablet .screen { border: 16px solid #1f2627; border-radius: 28px; aspect-ratio: 4 / 3; }
+  .phone { width: 300px; }
+  .phone .screen { border: 10px solid #1f2627; border-radius: 40px; aspect-ratio: 9 / 19; }
+  .monitor { width: 100%; max-width: 720px; display: grid; justify-items: center; }
+  .monitor .screen { width: 100%; border: 12px solid #1f2627; border-radius: 12px; aspect-ratio: 16 / 10.5; }
+  .stand { width: 22%; height: 40px; background: linear-gradient(#bfc4c1, #9fa5a2); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+
+  /* shared app styles */
+  .app { height: 100%; display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); font-size: var(--t-cap); color: var(--text); overflow: hidden; }
+  .appbar { display: flex; gap: var(--s3); align-items: center; padding-bottom: var(--s2); border-bottom: 1px solid var(--line); color: var(--text-2); }
+  .appbar strong { color: rgb(var(--leaf)); letter-spacing: 0.06em; }
+  .appbar > :last-child { margin-left: auto; }
+  .lbl { display: block; font-weight: 500; color: var(--text-2); margin-bottom: var(--s2); }
+  .note { display: block; color: var(--text-3); margin-top: var(--s1); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .kpis div { background: rgb(var(--leaf) / 0.07); border-radius: var(--r-sm); padding: var(--s2); display: grid; gap: var(--s1); }
+  .kpis strong { font-size: var(--t-body); color: rgb(var(--leaf)); }
+  .fm-body { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--s3); min-height: 0; flex: 1; }
+  .fm-body > div { min-height: 0; display: flex; flex-direction: column; }
+  .map { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--s1); }
+  .cell { all: unset; cursor: pointer; aspect-ratio: 1.3; border-radius: 3px; }
+  .cell.ok { background: rgb(var(--leaf) / 0.75); }
+  .cell.drift { background: rgb(var(--sun)); }
+  .cell.empty { background: rgb(var(--ink) / 0.14); }
+  .cell:hover, .cell:focus-visible { outline: 2px solid rgb(var(--ink)); }
+  .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin: 0 var(--s1) 0 var(--s2); vertical-align: middle; }
+  .sw.ok { background: rgb(var(--leaf) / 0.75); } .sw.empty { background: rgb(var(--ink) / 0.14); }
+  .sw.base { background: rgb(var(--ink) / 0.35); } .sw.setu { background: rgb(var(--leaf)); } .sw.ev { background: rgb(var(--sun)); }
+  .roomline { margin-top: var(--s2); color: var(--text-2); min-height: 2.8em; }
+  .orders { list-style: none; padding: 0 var(--s1) 0 0; margin: 0; display: grid; gap: var(--s1); overflow-y: auto; min-height: 0; }
+  .orders li { display: flex; gap: var(--s2); align-items: center; justify-content: space-between; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-sm); background: rgb(var(--white) / 0.6); }
+  .orders li div { display: grid; }
+  .orders li span { color: var(--text-2); }
+  .orders li.done { opacity: 0.55; }
+  .mini { border: 0; background: rgb(var(--leaf)); color: #fff; border-radius: var(--r-sm); padding: var(--s1) var(--s2); font-size: var(--t-cap); cursor: pointer; white-space: nowrap; }
+  .mini.alt { background: rgb(var(--ink) / 0.08); color: var(--text); }
+
+  .owner { font-size: var(--t-small); padding: var(--s4); }
+  .own-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: var(--s5); flex: 1; }
+  .bars { display: flex; align-items: end; gap: var(--s4); height: 180px; }
+  .bar { display: grid; grid-template-rows: auto 1fr auto; height: 100%; width: 72px; text-align: center; gap: var(--s1); }
+  .bar i { align-self: end; border-radius: var(--r-sm) var(--r-sm) 0 0; display: block; }
+  .b-base { background: rgb(var(--ink) / 0.25); } .b-setu { background: rgb(var(--leaf)); }
+  .bar span { font-size: var(--t-cap); color: var(--text-2); }
+  .saved { align-self: center; background: rgb(var(--sun) / 0.25); border-radius: var(--r-sm); padding: var(--s2) var(--s3); display: grid; }
+  .saved strong { font-size: var(--t-lead); }
+  .big { font-size: var(--t-h3); display: block; letter-spacing: -0.02em; }
+  .epi { position: relative; height: 10px; background: rgb(var(--ink) / 0.08); border-radius: 5px; margin-top: var(--s2); }
+  .epi i { position: absolute; inset: 0 auto 0 0; background: rgb(var(--leaf)); border-radius: 5px; }
+  .epi b { position: absolute; top: -4px; width: 2px; height: 18px; background: rgb(var(--ink)); }
+  .pt { margin-top: var(--s4); }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s4); }
+  .pair div { background: rgb(var(--leaf) / 0.07); padding: var(--s2) var(--s3); border-radius: var(--r-sm); display: grid; }
+  .pair span { font-size: var(--t-cap); color: var(--text-2); }
+  .dl { align-self: flex-start; }
+
+  .occ { padding: var(--s5) var(--s4); gap: var(--s3); font-size: var(--t-small); }
+  .speaker { width: 64px; height: 6px; border-radius: 3px; background: rgb(var(--ink) / 0.15); margin: 0 auto var(--s3); }
+  .q { font-size: var(--t-lead); line-height: 1.3; }
+  .votes { display: grid; gap: var(--s2); }
+  .votes button { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-md); border: 1px solid var(--line-strong); background: rgb(var(--white) / 0.8); cursor: pointer; font-weight: 500; transition: background-color 160ms var(--ease-ui), border-color 160ms var(--ease-ui); }
+  .votes button:hover { border-color: rgb(var(--ink) / 0.35); }
+  .votes button[aria-pressed="true"] { background: rgb(var(--leaf) / 0.1); border-color: rgb(var(--leaf) / 0.6); }
+  .vd { width: 12px; height: 12px; border-radius: 50%; }
+  .vd.hot { background: rgb(var(--heat)); } .vd.ok { background: rgb(var(--leaf)); } .vd.cold { background: rgb(var(--sky)); }
+  .state { display: grid; gap: var(--s1); padding: var(--s3); border-radius: var(--r-md); background: var(--fill); color: var(--text-2); font-size: var(--t-cap); }
+  .reply { color: var(--text-2); font-size: var(--t-cap); }
+  .nudge { margin-top: auto; padding: var(--s3); background: rgb(var(--sun) / 0.2); border-radius: var(--r-md); font-size: var(--t-cap); }
+
+  .g-body { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s4); }
+  .feeder { width: 100%; height: auto; max-height: 150px; }
+  .bdot { fill: rgb(var(--leaf)); transition: fill 300ms var(--ease-ui); }
+  .gridapp.live .bdot { fill: rgb(var(--sun)); }
+  .g-side { display: grid; gap: var(--s2); align-content: start; }
+  .req { padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-sm); background: rgb(var(--white) / 0.6); }
+  .evchart { width: 100%; height: auto; }
+
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; gap: var(--s5); }
+    .people { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow-x: auto; }
+    .people .who { display: none; }
+  }
+  @media (max-width: 760px) {
+    .people { grid-template-columns: repeat(2, 1fr); }
+    .stage { padding: var(--s5) var(--s2); min-height: 0; }
+    .laptop .screen, .monitor .screen, .tablet .screen { aspect-ratio: auto; border-width: 8px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .fm-body, .own-grid, .g-body { grid-template-columns: 1fr; }
+    .phone { width: 100%; max-width: 300px; }
+  }
+</style>
+
+<script>
+  import summary from "../data/summary.json";
+  import profile from "../data/dr_event_day_profile.json";
+  import matrix from "../data/matrix_4x4.json";
+  const root = document.querySelector<HTMLElement>("[data-stake]");
+  if (root) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-tab]"));
+    const select = (t: HTMLButtonElement) => {
+      tabs.forEach((b) => { const on = b === t; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+      root.querySelectorAll<HTMLElement>("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== t.dataset.tab));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
+      });
+    });
+
+    // facility manager
+    const line = root.querySelector<HTMLElement>("[data-roomline]")!;
+    root.querySelectorAll<HTMLElement>("[data-room]").forEach((c) => {
+      const show = () => (line.textContent = c.dataset.room!);
+      c.addEventListener("mouseenter", show); c.addEventListener("focus", show); c.addEventListener("click", show);
+    });
+    const openEl = root.querySelector<HTMLElement>("[data-open]")!;
+    root.querySelectorAll<HTMLButtonElement>("[data-assign]").forEach((b) => b.addEventListener("click", () => {
+      const li = b.closest("li")!;
+      if (b.textContent === "Assign") { b.textContent = "Mark fixed"; b.classList.add("alt"); li.querySelector("span")!.insertAdjacentText("beforeend", " · assigned to technician"); }
+      else { li.classList.add("done"); b.textContent = "Fixed"; b.disabled = true; openEl.textContent = String(root.querySelectorAll("[data-order]:not(.done)").length); }
+    }));
+
+    // owner: real CSV from the model outputs
+    root.querySelector("[data-download]")!.addEventListener("click", () => {
+      const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
+      const mv = (summary as any).mv;
+      const rows = [
+        ["Metric", "Without SETU", "With SETU"],
+        ["Electricity, kWh a year", o.kWh_base.toFixed(0), o.kWh_setu.toFixed(0)],
+        ["Energy use per m2, kWh a year", o.EPI_base.toFixed(1), o.EPI_setu.toFixed(1)],
+        ["Bill, Rs a year", o.bill_base_rs.toFixed(0), o.bill_setu_rs.toFixed(0)],
+        ["Occupied hours in comfort band, %", o.in_band_pct_base.toFixed(1), o.in_band_pct_setu.toFixed(1)],
+        ["Occupied hours with CO2 under 1000 ppm, %", o.co2_safe_pct_base.toFixed(1), o.co2_safe_pct_setu.toFixed(1)],
+        ["Maximum demand, kW", o.max_kW_base.toFixed(0), o.max_kW_setu.toFixed(0)],
+        ["Verified saving (IPMVP Option C), %", "", mv.verified_savings_pct.toFixed(1)],
+        ["Uncertainty of saving, +/- % of saving (95%)", "", mv.savings_uncertainty_pct_of_savings_95ci.toFixed(1)],
+        ["CO2 avoided, t a year", "", o.tCO2_saved.toFixed(0)],
+        ["Water saved, kL a year", "", o.water_kL_saved.toFixed(0)],
+      ];
+      const csv = "Reference office, New Delhi, modelled full year\n" + rows.map((r) => r.join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "setu-savings-report-reference-office.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    // occupant votes: the real rule, at most 0.25 °C a day
+    const voteRoot = root.querySelector<HTMLElement>("[data-vote]")!;
+    const reply = voteRoot.querySelector<HTMLElement>("[data-reply]")!;
+    const counts = { hot: 0, ok: 0, cold: 0 };
+    voteRoot.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => b.addEventListener("click", () => {
+      const v = b.dataset.v as keyof typeof counts;
+      counts[v]++;
+      voteRoot.querySelectorAll("[data-v]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      const total = counts.hot + counts.ok + counts.cold;
+      const hotShare = counts.hot / total;
+      let shift = 0;
+      if (hotShare > 0.08) shift = -0.25; else if (counts.cold > counts.hot) shift = 0.25;
+      const msg = shift < 0 ? "Tomorrow the room will run 0.25 °C cooler." : shift > 0 ? "Tomorrow the room will run 0.25 °C warmer, saving energy." : "No change needed tomorrow.";
+      reply.textContent = `Thanks. This week: ${counts.hot} too warm, ${counts.ok} just right, ${counts.cold} too cold. ${msg}`;
+    }));
+
+    // utility: event chart from the model's event day
+    const P = profile as any[];
+    const svg = root.querySelector<SVGSVGElement>("[data-evchart]")!;
+    const A = 32, B = 88, Wd = 600, Hd = 120, MAX = 460;
+    const X = (i: number) => ((i - A) / (B - A)) * Wd;
+    const Y = (v: number) => Hd - 14 - (v / MAX) * (Hd - 20);
+    const pth = (k: string, from = A, upto = B) => P.slice(from, upto + 1).map((r, j) => `${j ? "L" : "M"}${X(from + j).toFixed(1)} ${Y(r[k]).toFixed(1)}`).join(" ");
+    svg.innerHTML = `<rect x="${X(68)}" y="0" width="${X(76) - X(68)}" height="${Hd - 14}" fill="rgb(var(--sun) / 0.15)"/>
+      ${[8, 12, 16, 20].map((h) => `<text x="${X(h * 4)}" y="${Hd - 2}" text-anchor="middle" style="font:12px 'Inter Variable',sans-serif;fill:rgb(var(--ink) / 0.5)">${h}:00</text>`).join("")}
+      <path d="${pth("baseline")}" fill="none" stroke="rgb(var(--ink) / 0.35)" stroke-width="1.5"/>
+      <path d="${pth("SETU")}" fill="none" stroke="rgb(var(--leaf))" stroke-width="2"/>
+      <path data-ev d="${pth("SETU + DR event", 59, 78)}" fill="none" stroke="rgb(var(--sun))" stroke-width="2.5" stroke-dasharray="900" stroke-dashoffset="900"/>`;
+    const ev = svg.querySelector<SVGPathElement>("[data-ev]")!;
+    const btn = root.querySelector<HTMLButtonElement>("[data-dispatch]")!;
+    const state = root.querySelector<HTMLElement>("[data-gstate]")!;
+    const note = root.querySelector<HTMLElement>("[data-gnote]")!;
+    const dr = (summary as any).dr_event;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      state.textContent = "Event sent";
+      root.querySelector(".gridapp")!.classList.add("live");
+      ev.style.transition = "stroke-dashoffset 2.4s cubic-bezier(0.33, 0, 0.2, 1)";
+      ev.style.strokeDashoffset = "0";
+      setTimeout(() => {
+        state.textContent = "Event delivered";
+        note.textContent = `During the event the reference office drew ${dr.avg_shed_kW_vs_baseline.toFixed(0)} kW less than a normal building and ${dr.avg_shed_kW_vs_SETU_normal.toFixed(0)} kW less than its own normal SETU day, with ${dr.in_band_pct_during_event.toFixed(0)}% of room hours in the comfort band.`;
+      }, 2400);
+    });
+  }
+</script>

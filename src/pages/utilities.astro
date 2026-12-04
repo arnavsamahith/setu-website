@@ -1,0 +1,144 @@
+---
+import Base from "../layouts/Base.astro";
+import fleet from "../data/fleet_100_buildings.json";
+import summary from "../data/summary.json";
+const F = fleet as any[];
+const dr = (summary as any).dr_event;
+const rowName = ["Comfort-safe flexible load at 17:00, hot weekday", "Electricity saved a year", "Bills saved a year", "CO₂ avoided a year"];
+const fmt = [(v: number) => `${v.toFixed(2)} MW`, (v: number) => `${v.toFixed(1)} GWh`, (v: number) => `₹${v.toFixed(1)} crore`, (v: number) => `${Math.round(v).toLocaleString("en-IN")} t`];
+---
+<Base title="For utilities" description="SETU turns everyday buildings into flexible load a distribution company can dispatch in the evening peak, without making anyone uncomfortable.">
+  <section class="section intro">
+    <div class="wrap cols">
+      <div>
+        <span class="eyebrow">For distribution companies and aggregators</span>
+        <h1>Evening peak relief from buildings you already serve</h1>
+      </div>
+      <p class="lead">Cooling can be up to a third of demand on hot nights, and Time-of-Day tariffs already price the 5 pm to 9 pm window higher. SETU buildings publish how much load they can shed for two hours without any room leaving its comfort band, and answer your events over OpenADR.</p>
+    </div>
+  </section>
+
+  <section class="section demo" aria-labelledby="demo-t">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="demo-t">Send an event and watch one building answer</h2>
+        <p class="lead">The reference office on the hottest kind of day in New Delhi, as modelled. Press the button to send a two-hour event.</p>
+      </div>
+      <div class="desk" data-desk>
+        <div class="desk-top">
+          <strong>Reference office, New Delhi, 23 May</strong>
+          <button class="btn btn-primary" data-send>Send a grid event, 17:00 to 19:00</button>
+        </div>
+        <div class="desk-body">
+          <svg viewBox="0 0 760 300" class="big" data-chart role="img" aria-label="Building load through the day for a normal building, SETU, and SETU answering a grid event"></svg>
+          <dl class="nums">
+            <div><dt>Less than a normal building, during the event</dt><dd class="num" data-n="vsbase">not sent yet</dd></div>
+            <div><dt>Extra shed on top of SETU's normal day</dt><dd class="num" data-n="vssetu">not sent yet</dd></div>
+            <div><dt>Room-hours in the comfort band during the event</dt><dd class="num" data-n="band">not sent yet</dd></div>
+            <div><dt>Comfort-safe flexibility, building model estimate</dt><dd class="num">{dr.comfort_safe_flex_kW_estimate.toFixed(0)} kW</dd></div>
+          </dl>
+        </div>
+        <p class="cap" data-desk-note>Grey: normal building. Green: SETU on a normal day. Amber: SETU answering the event. Shaded: the evening peak.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="fleet-t">
+    <div class="wrap twocol">
+      <div>
+        <h2 id="fleet-t">A fleet you can count on</h2>
+        <p class="body">We modelled a fleet of 100 SETU buildings, 40 offices, 20 bank branches, 20 hostels and 20 schools in random cities and sizes, 2,000 times over. Plan on the left-hand column: it is exceeded in 9 of 10 cases.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>100 buildings</th><th class="r">Firm (9 in 10)</th><th class="r">Typical</th><th class="r">Good case</th></tr></thead>
+          <tbody>{F.map((r, i) => <tr><td>{rowName[i]}</td><td class="r"><strong>{fmt[i](r.P10)}</strong></td><td class="r">{fmt[i](r.P50)}</td><td class="r">{fmt[i](r.P90)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-t">
+    <div class="wrap">
+      <div class="head"><h2 id="how-t">How dispatch works</h2></div>
+      <ol class="flow">
+        <li><span class="num">1</span><div><h3>Every building publishes its envelope</h3><p class="small muted">Each day the building twin works out how many kW each room can give up for two hours at each hour without leaving its comfort band.</p></div></li>
+        <li><span class="num">2</span><div><h3>You send an event</h3><p class="small muted">An OpenADR 3.0 event from your system, or from the SETU Grid desk, with a window and a target.</p></div></li>
+        <li><span class="num">3</span><div><h3>Buildings share the load</h3><p class="small muted">Rooms pre-cool slightly before the window, then ACs take turns and fans carry comfort. Pumps and water heaters wait. No room feels an event.</p></div></li>
+        <li><span class="num">4</span><div><h3>Delivery is measured</h3><p class="small muted">Delivered against committed, per building and per feeder, from the panel meters, with comfort reported alongside.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section closing">
+    <div class="wrap closing-grid">
+      <h2>Run a pilot on one feeder</h2>
+      <div>
+        <p class="body">We will work with you to pick buildings on one feeder, install SETU and run events through a summer, with delivery measured on your meters.</p>
+        <a href="/contact" class="btn btn-primary">Talk to us about a pilot</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s7); align-items: end; }
+  .intro h1 { max-width: 18ch; }
+  .desk { border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: rgb(var(--white) / 0.7); padding: var(--s5); box-shadow: 0 24px 64px rgb(var(--ink) / 0.06); }
+  .desk-top { display: flex; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s5); }
+  .desk-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s6); align-items: center; }
+  .big { width: 100%; height: auto; }
+  .nums { display: grid; gap: var(--s4); margin: 0; }
+  .nums dt { font-size: var(--t-small); color: var(--text-2); }
+  .nums dd { margin: var(--s1) 0 0; font-size: var(--t-h3); font-weight: 600; }
+  .twocol { display: grid; grid-template-columns: 1fr; gap: var(--s5); }
+  .twocol > div { max-width: 68ch; }
+  .twocol .body { margin-top: var(--s4); }
+  .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5); counter-reset: s; }
+  .flow li { display: grid; gap: var(--s3); align-content: start; padding-top: var(--s4); border-top: 2px solid rgb(var(--leaf) / 0.4); }
+  .flow li > span { font-weight: 600; color: rgb(var(--leaf)); }
+  .flow h3 { font-size: var(--t-lead); margin-bottom: var(--s2); }
+  .closing { background: rgb(var(--leaf) / 0.06); }
+  .closing-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: end; }
+  .closing-grid .body { margin-bottom: var(--s5); }
+  @media (max-width: 960px) { .cols, .desk-body, .twocol, .closing-grid { grid-template-columns: 1fr; gap: var(--s5); } .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .flow { grid-template-columns: 1fr; } .desk { padding: var(--s3); } }
+</style>
+
+<script>
+  import profile from "../data/dr_event_day_profile.json";
+  import summary from "../data/summary.json";
+  const P = profile as any[];
+  const dr = (summary as any).dr_event;
+  const svg = document.querySelector<SVGSVGElement>("[data-chart]")!;
+  const W = 760, H = 300, PL = 44, PR = 12, PT = 12, PB = 30, MAX = 500;
+  const X = (i: number) => PL + (i / 95) * (W - PL - PR);
+  const Y = (v: number) => PT + (1 - v / MAX) * (H - PT - PB);
+  const path = (k: string, a = 0, b = 95) => P.slice(a, b + 1).map((r, j) => `${j ? "L" : "M"}${X(a + j).toFixed(1)} ${Y(r[k]).toFixed(1)}`).join(" ");
+  svg.innerHTML = `<style>.ax{font:12px "Inter Variable",sans-serif;fill:rgb(var(--ink) / 0.55)}</style>
+    <rect x="${X(68)}" y="${PT}" width="${X(84) - X(68)}" height="${H - PT - PB}" fill="rgb(var(--sun) / 0.12)"/>
+    <rect data-window x="${X(68)}" y="${PT}" width="${X(76) - X(68)}" height="${H - PT - PB}" fill="none" stroke="rgb(var(--sun))" stroke-dasharray="4 4" opacity="0"/>
+    ${[0, 100, 200, 300, 400, 500].map((v) => `<line x1="${PL}" x2="${W - PR}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgb(var(--ink) / 0.07)"/><text x="${PL - 8}" y="${Y(v) + 4}" text-anchor="end" class="ax">${v}</text>`).join("")}
+    ${[0, 6, 12, 18, 24].map((h) => `<text x="${X(Math.min(95, h * 4))}" y="${H - 8}" text-anchor="middle" class="ax">${String(h % 24).padStart(2, "0")}:00</text>`).join("")}
+    <text x="${PL}" y="${PT - 0}" class="ax" dy="-2">kW</text>
+    <path d="${path("baseline")}" fill="none" stroke="rgb(var(--ink) / 0.35)" stroke-width="2"/>
+    <path d="${path("SETU")}" fill="none" stroke="rgb(var(--leaf))" stroke-width="2.5"/>
+    <path data-ev d="${path("SETU + DR event", 59, 78)}" fill="none" stroke="rgb(var(--sun))" stroke-width="3" stroke-dasharray="1000" stroke-dashoffset="1000"/>`;
+  const ev = svg.querySelector<SVGPathElement>("[data-ev]")!;
+  const win = svg.querySelector<SVGRectElement>("[data-window]")!;
+  const n = (k: string) => document.querySelector<HTMLElement>(`[data-n="${k}"]`)!;
+  const send = document.querySelector<HTMLButtonElement>("[data-send]")!;
+  function fill() {
+    n("vsbase").textContent = `${dr.avg_shed_kW_vs_baseline.toFixed(0)} kW`;
+    n("vssetu").textContent = `${dr.avg_shed_kW_vs_SETU_normal.toFixed(0)} kW`;
+    n("band").textContent = `${dr.in_band_pct_during_event.toFixed(0)}%`;
+  }
+  send.addEventListener("click", () => {
+    send.disabled = true;
+    send.textContent = "Event sent";
+    win.setAttribute("opacity", "1");
+    ev.style.transition = "stroke-dashoffset 2.2s cubic-bezier(0.33, 0, 0.2, 1)";
+    ev.style.strokeDashoffset = "0";
+    setTimeout(fill, 2200);
+  });
+</script>

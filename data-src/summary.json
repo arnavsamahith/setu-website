@@ -1,0 +1,84 @@
+{
+  "dr_event": {
+    "event_days": 10,
+    "window": "17:00-19:00",
+    "avg_shed_kW_vs_SETU_normal": 11.996789938266636,
+    "avg_shed_kW_vs_baseline": 73.49745202020488,
+    "shed_pct_of_SETU_load": 5.371669221226869,
+    "in_band_pct_during_event": 95.1096121416526,
+    "in_band_pct_same_hours_no_event": 99.62057335581788,
+    "comfort_safe_flex_kW_estimate": 37.37060603939568,
+    "profile_day_doy": 143
+  },
+  "twin": {
+    "fit_days": 3,
+    "fit_rmse_C": 0.21546713591542974,
+    "forecast_24h_rmse_C": 0.14061780876024044,
+    "untuned_model_24h_rmse_C": 0.48892047235013353,
+    "sensor_noise_C": 0.2,
+    "ASHRAE_G14_style_target": "hourly CV(RMSE) < 30% for energy; for zone temperature we target RMSE < 0.5 C"
+  },
+  "mv": {
+    "baseline_model_CVRMSE_pct": 18.1227719691419,
+    "baseline_model_NMBE_pct": -1.0281557223546801e-13,
+    "verified_savings_kWh": 190732.20264348248,
+    "verified_savings_pct": 22.78354172182923,
+    "savings_uncertainty_pct_of_savings_95ci": 10.310273207915257,
+    "true_savings_pct": 23.031277182020705,
+    "verified_rs_per_yr": 1716589.8237913423
+  },
+  "fdd_value": {
+    "baseline": {
+      "kWh_lost_to_faults": 4316.327946863603,
+      "rs_lost_to_faults": 42313.0872200951
+    },
+    "setu": {
+      "kWh_lost_to_faults": 84.31277872272767,
+      "rs_lost_to_faults": 870.0947683332488
+    },
+    "rs_recovered_per_yr": 41442.99245176185
+  },
+  "monte_carlo": {
+    "saving_pct": {
+      "count": 40.0,
+      "mean": 24.38065756660631,
+      "std": 1.5159484237184175,
+      "min": 20.474431271123507,
+      "10%": 22.3120371684824,
+      "50%": 24.646051348100823,
+      "90%": 26.14171402151195,
+      "max": 26.701939957150955
+    },
+    "bill_cut_pct": {
+      "count": 40.0,
+      "mean": 23.149728324726272,
+      "std": 1.4826182660561702,
+      "min": 19.125602503776406,
+      "10%": 20.974126536501853,
+      "50%": 23.479629130861632,
+      "90%": 24.847430663433602,
+      "max": 25.317692951722716
+    },
+    "KPI0_gain_x": {
+      "count": 40.0,
+      "mean": 4.2389831553046085,
+      "std": 0.5229902870150075,
+      "min": 3.5571198838782423,
+      "10%": 3.638711461347935,
+      "50%": 4.073840981630502,
+      "90%": 4.9345248402827355,
+      "max": 5.181188785877327
+    },
+    "in_band_setu": {
+      "count": 40.0,
+      "mean": 99.32868365255085,
+      "std": 0.29847185379359853,
+      "min": 98.7807693242291,
+      "10%": 98.900192194878,
+      "50%": 99.34655076789343,
+      "90%": 99.67389987590893,
+      "max": 99.75366315942945
+    }
+  },
+  "runtime_min": 9.730799221992493
+}

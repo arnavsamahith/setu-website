@@ -1,0 +1,50 @@
+---
+import matrix from "../data/matrix_4x4.json";
+import orders from "../data/fdd_work_orders_office_delhi.json";
+const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
+const maxDetect = Math.max(...(orders as any[]).map((w) => w.detection_days));
+const stats = [
+  { v: `${Math.round(o.EPI_cut_pct)}%`, l: "less electricity in a year" },
+  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: "of occupied hours comfortable" },
+  { v: `${Math.round(o.payback_months)} months`, l: "to pay back the kit" },
+  { v: `${maxDetect} days`, l: "to catch an AC fault, not a year" },
+];
+const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE energy benchmarks", "ASHRAE Guideline 14", "IPMVP savings verification", "OpenADR", "BACnet and Brick"];
+---
+<section class="evidence" aria-label="Results">
+  <div class="wrap">
+    <dl class="stats">
+      {stats.map((s) => (
+        <div class="stat">
+          <dt class="num">{s.v}</dt>
+          <dd>{s.l}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="note small muted">
+      Reference 5,000 m² office in New Delhi, modelled over a full year on real weather. Same weather, people and faults with and without SETU. <a href="/proof">How we measure</a>
+    </p>
+    <div class="standards small">
+      <span class="muted">Built on</span>
+      <ul>{standards.map((s) => <li>{s}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .evidence { padding: var(--s6) 0 var(--s8); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-top: 1px solid var(--line); }
+  .stat { padding: var(--s5) var(--s5) 0 0; }
+  .stat + .stat { padding-left: var(--s5); border-left: 1px solid var(--line); }
+  dt { font-size: var(--t-h1); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: rgb(var(--leaf)); }
+  dd { margin: var(--s2) 0 0; color: var(--text-2); }
+  .note { margin-top: var(--s5); max-width: 80ch; }
+  .standards { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: baseline; margin-top: var(--s4); }
+  .standards ul { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); list-style: none; padding: 0; margin: 0; color: var(--text); }
+  .standards li { font-weight: 500; }
+  @media (max-width: 860px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat, .stat + .stat { padding: var(--s4) var(--s3) var(--s4) 0; border-left: 0; }
+    .stat:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line); }
+  }
+</style>

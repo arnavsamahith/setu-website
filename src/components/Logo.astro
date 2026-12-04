@@ -1,0 +1,16 @@
+---
+interface Props { size?: number }
+const { size = 28 } = Astro.props;
+---
+<span class="logo">
+  <svg width={size * 1.6} height={size} viewBox="0 0 48 30" aria-hidden="true">
+    <path d="M3 24c5-13 14-19 21-19s16 6 21 19" fill="none" stroke="rgb(var(--sun))" stroke-width="3" stroke-linecap="round"/>
+    <path d="M2 24h44" stroke="rgb(var(--leaf))" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 24v-9M18 24v-15M24 24v-17M30 24v-15M36 24v-9" stroke="rgb(var(--leaf))" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+  <span class="word">SETU</span>
+</span>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: var(--s2); color: var(--text); }
+  .word { font-weight: 600; font-size: var(--t-lead); letter-spacing: 0.06em; }
+</style>

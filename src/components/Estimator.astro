@@ -1,0 +1,143 @@
+---
+const types = [
+  { k: "office", name: "Office", why: "Long cooled hours and rooms that empty out during the day. Most of the saving comes from occupancy control and fans first.", area: 5000 },
+  { k: "bank", name: "Bank branch", why: "Small, busy halls and an ATM lobby cooled around the clock. Comfort improves the most here.", area: 400 },
+  { k: "hostel", name: "Hostel", why: "Pumps, water heaters and fans are most of the bill, so SETU saves the most here by moving them to solar hours.", area: 3000 },
+  { k: "school", name: "School", why: "Fans only, so the bill is small. The gain is healthy air in classrooms and warnings on hot days.", area: 2000 },
+];
+const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahmedabad"], ["bengaluru", "Bengaluru"]];
+---
+<div class="est" data-est>
+  <div class="inputs">
+    <fieldset>
+      <legend class="small">Building type</legend>
+      <div class="types">
+        {types.map((t, i) => (
+          <button type="button" data-type={t.k} data-area={t.area} aria-pressed={i === 0 ? "true" : "false"}>
+            <svg viewBox="0 0 64 48" aria-hidden="true" class="mini">
+              {t.k === "office" && <><rect x="20" y="4" width="24" height="44" rx="1" /><path d="M25 10h4M35 10h4M25 18h4M35 18h4M25 26h4M35 26h4M25 34h4M35 34h4" /></>}
+              {t.k === "bank" && <><path d="M10 18 32 6l22 12Z" /><rect x="12" y="18" width="40" height="30" /><path d="M18 24v20M26 24v20M38 24v20M46 24v20" /></>}
+              {t.k === "hostel" && <><rect x="14" y="10" width="36" height="38" /><rect x="18" y="2" width="8" height="8" /><path d="M20 18h6M30 18h6M40 18h4M20 28h6M30 28h6M40 28h4M20 38h6M30 38h6M40 38h4" /></>}
+              {t.k === "school" && <><rect x="6" y="24" width="52" height="24" /><path d="M12 32h6M22 32h6M36 32h6M46 32h6M50 24V6h8v6h-8" /></>}
+            </svg>
+            <span>{t.name}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend class="small">City</legend>
+      <div class="seg" role="group" aria-label="City">
+        {cities.map(([k, n], i) => <button type="button" data-city={k} aria-pressed={i === 0 ? "true" : "false"}>{n}</button>)}
+      </div>
+    </fieldset>
+    <div class="two">
+      <label class="field">Floor area, m²
+        <input class="input num" type="number" min="100" max="100000" step="50" value="5000" data-area-input inputmode="numeric" />
+      </label>
+      <label class="field">Monthly bill, ₹ (optional)
+        <input class="input num" type="number" min="0" step="1000" placeholder="Use the model's estimate" data-bill-input inputmode="numeric" />
+      </label>
+    </div>
+    <p class="why small" data-why></p>
+  </div>
+  <div class="out" aria-live="polite">
+    <div class="headline">
+      <span class="cap">Electricity saved a year</span>
+      <strong class="num" data-o="pct"></strong>
+      <span class="small muted num" data-o="range"></span>
+    </div>
+    <dl class="grid">
+      <div><dt>Bill saved a year</dt><dd class="num" data-o="rs"></dd></div>
+      <div><dt>Payback</dt><dd class="num" data-o="payback"></dd></div>
+      <div><dt>Comfortable occupied hours</dt><dd class="num" data-o="band"></dd></div>
+      <div><dt>Hours with healthy air</dt><dd class="num" data-o="co2"></dd></div>
+      <div><dt>CO₂ avoided a year</dt><dd class="num" data-o="t"></dd></div>
+      <div><dt>Kit price, installed</dt><dd class="num" data-o="capex"></dd></div>
+    </dl>
+    <p class="cap">Estimate scaled from our full-year model of this building type in this city, on real weather. Kit at ₹180 per m² plus ₹36 per m² a year. Your assessment uses your own bills.</p>
+    <a class="btn btn-primary" href="/contact">Get this for your building</a>
+  </div>
+</div>
+
+<style>
+  .est { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s7); align-items: start; }
+  fieldset { border: 0; padding: 0; margin: 0 0 var(--s5); }
+  legend { font-weight: 500; color: var(--text-2); margin-bottom: var(--s2); padding: 0; }
+  .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); }
+  .types button {
+    display: grid; justify-items: center; gap: var(--s2); padding: var(--s3) var(--s2); cursor: pointer;
+    border-radius: var(--r-md); border: 1px solid var(--line); background: var(--fill); font-size: var(--t-small); font-weight: 500;
+    transition: border-color 160ms var(--ease-ui), background-color 160ms var(--ease-ui);
+  }
+  .types button:hover { border-color: var(--line-strong); }
+  .types button[aria-pressed="true"] { border-color: rgb(var(--leaf) / 0.6); background: rgb(var(--leaf) / 0.08); }
+  .mini { width: 56px; height: 42px; fill: rgb(var(--ink) / 0.06); stroke: rgb(var(--ink) / 0.6); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+  .types button[aria-pressed="true"] .mini { stroke: rgb(var(--leaf)); fill: rgb(var(--leaf) / 0.1); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .why { margin-top: var(--s5); color: var(--text-2); max-width: 56ch; }
+  .out { padding: var(--s6); border-radius: var(--r-lg); background: rgb(var(--leaf) / 0.06); border: 1px solid rgb(var(--leaf) / 0.18); display: grid; gap: var(--s5); }
+  .headline { display: grid; gap: var(--s1); }
+  .headline strong { font-size: var(--t-display); line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: rgb(var(--leaf)); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); margin: 0; }
+  dt { font-size: var(--t-cap); color: var(--text-2); }
+  dd { margin: var(--s1) 0 0; font-weight: 600; font-size: var(--t-lead); }
+  .out .btn { justify-self: start; }
+  @media (max-width: 960px) { .est { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .types { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } .out { padding: var(--s5); } }
+</style>
+
+<script>
+  import matrix from "../data/matrix_4x4.json";
+  import mc from "../data/monte_carlo_office_delhi.json";
+  const WHY: Record<string, string> = {};
+  document.querySelectorAll<HTMLElement>("[data-est]").forEach((root) => {
+    root.querySelectorAll<HTMLElement>("[data-type]").forEach((b) => (WHY[b.dataset.type!] = ""));
+    const whyText: Record<string, string> = {
+      office: "Long cooled hours and rooms that empty out during the day. Most of the saving comes from occupancy control and fans first.",
+      bank: "Small, busy halls and an ATM lobby cooled around the clock. Comfort improves the most here.",
+      hostel: "Pumps, water heaters and fans are most of the bill, so SETU saves the most here by moving them to solar hours.",
+      school: "Fans only, so the bill is small and payback is slow. The gain is healthy air in classrooms and warnings on hot days.",
+    };
+    const sorted = (mc as any[]).map((r) => r.saving_pct).sort((a, b) => a - b);
+    const q = (p: number) => sorted[Math.floor(p * (sorted.length - 1))];
+    const p10 = q(0.1) / q(0.5), p90 = q(0.9) / q(0.5);
+    let type = "office", city = "delhi";
+    const area = root.querySelector<HTMLInputElement>("[data-area-input]")!;
+    const bill = root.querySelector<HTMLInputElement>("[data-bill-input]")!;
+    const o = (k: string) => root.querySelector<HTMLElement>(`[data-o="${k}"]`)!;
+    const inr = (v: number) => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} crore` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} lakh` : `₹${Math.round(v).toLocaleString("en-IN")}`;
+    function calc() {
+      const m = (matrix as any[]).find((r) => r.archetype === type && r.city === city);
+      const a = Math.max(100, Math.min(100000, Number(area.value) || m.floor_m2));
+      const s = a / m.floor_m2;
+      const billIn = Number(bill.value);
+      const rs = billIn > 0 ? billIn * 12 * (m.bill_cut_pct / 100) : m.rs_saved_yr * s;
+      const capex = 180 * a, saas = 36 * a;
+      const net = rs - saas;
+      o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}%`;
+      o("range").textContent = `Likely range ${(m.EPI_cut_pct * p10).toFixed(0)}% to ${(m.EPI_cut_pct * p90).toFixed(0)}%, from our uncertainty study`;
+      o("rs").textContent = inr(rs);
+      o("payback").textContent = net > 0 ? (capex / net < 24 ? `${Math.max(1, Math.round((capex / net) * 12))} months` : `${(capex / net).toFixed(1)} years`) : "Not on energy alone";
+      o("band").textContent = `${m.in_band_pct_base.toFixed(0)}% to ${m.in_band_pct_setu.toFixed(0)}%`;
+      o("co2").textContent = `${m.co2_safe_pct_base.toFixed(0)}% to ${m.co2_safe_pct_setu.toFixed(0)}%`;
+      o("t").textContent = `${(m.tCO2_saved * s).toFixed(0)} tonnes`;
+      o("capex").textContent = inr(capex);
+      root.querySelector<HTMLElement>("[data-why]")!.textContent = whyText[type];
+    }
+    root.querySelectorAll<HTMLButtonElement>("[data-type]").forEach((b) => b.addEventListener("click", () => {
+      type = b.dataset.type!;
+      root.querySelectorAll("[data-type]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      area.value = b.dataset.area!;
+      calc();
+    }));
+    root.querySelectorAll<HTMLButtonElement>("[data-city]").forEach((b) => b.addEventListener("click", () => {
+      city = b.dataset.city!;
+      root.querySelectorAll("[data-city]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      calc();
+    }));
+    area.addEventListener("input", calc);
+    bill.addEventListener("input", calc);
+    calc();
+  });
+</script>

@@ -1,0 +1,36 @@
+---
+const steps = [
+  { name: "SETU Lite", need: "Your electricity bills. No hardware.", get: "Finds billing mistakes, an oversized contract demand, power-factor penalties and waste at night. Report on WhatsApp.", price: "First report free" },
+  { name: "SETU Kit", need: "Two technicians for about a day.", get: "Sensors, meter and edge controller with all six engines. Learns the building in 14 days with no engineer on site.", price: "₹180 per m² installed, then ₹36 per m² a year" },
+  { name: "SETU Grid", need: "A fleet of SETU buildings.", get: "For utilities and aggregators: many buildings pooled into one firm, dispatchable block of load that never leaves the comfort band.", price: "Talk to us" },
+];
+---
+<ol class="path">
+  {steps.map((s, i) => (
+    <li>
+      <span class="stop" aria-hidden="true"><span class="num">{i + 1}</span></span>
+      <div>
+        <h3>{s.name}</h3>
+        <p class="price small">{s.price}</p>
+        <p class="small muted"><strong class="k">You need</strong> {s.need}</p>
+        <p class="small muted"><strong class="k">You get</strong> {s.get}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+<style>
+  .path { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); position: relative; }
+  .path::before { content: ""; position: absolute; left: 16px; right: 16px; top: 16px; height: 2px; background: rgb(var(--leaf) / 0.4); }
+  li { position: relative; display: grid; gap: var(--s5); }
+  .stop { width: 34px; height: 34px; border-radius: 50%; background: rgb(var(--paper)); border: 2px solid rgb(var(--leaf)); display: grid; place-items: center; font-weight: 600; font-size: var(--t-small); color: rgb(var(--leaf)); position: relative; }
+  li:last-child .stop { background: rgb(var(--leaf)); color: #fff; }
+  h3 { margin-bottom: var(--s1); }
+  .price { color: rgb(var(--leaf)); font-weight: 500; margin-bottom: var(--s3); }
+  .k { color: var(--text); font-weight: 500; }
+  p + p { margin-top: var(--s2); }
+  @media (max-width: 860px) {
+    .path { grid-template-columns: 1fr; gap: var(--s5); }
+    .path::before { left: 16px; right: auto; top: 16px; bottom: 16px; width: 2px; height: auto; background: rgb(var(--leaf) / 0.4); }
+    li { grid-template-columns: auto 1fr; }
+  }
+</style>

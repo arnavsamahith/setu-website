@@ -1,0 +1,128 @@
+---
+import Icon from "./Icon.astro";
+const parts = [
+  { n: 1, icon: "radar", name: "Room sensor", price: "about ₹4,000 a room", body: "CO₂, temperature, humidity, light and radar presence. Radar sees that someone is there without a camera. Battery or mains, wireless.", x: 118, y: 150 },
+  { n: 2, icon: "ac", name: "Infrared to the split AC", price: "built into the sensor", body: "Talks to the AC you already have, the same way its remote does. No change to the AC or its warranty.", x: 330, y: 92 },
+  { n: 3, icon: "fan", name: "Relay for fans and lights", price: "fitted after hours", body: "A small relay behind the switchboard. Wall switches keep working as before.", x: 470, y: 64 },
+  { n: 4, icon: "meter", name: "Panel meter and clamp sensors", price: "about ₹25,000 a building", body: "Clamp sensors snap around the AC, lighting and plug circuits inside the panel. No shutdown, and every circuit gets its own reading.", x: 640, y: 214 },
+  { n: 5, icon: "edge", name: "Edge controller", price: "about ₹40,000 a building", body: "Runs the control on site and keeps working if the internet drops. Falls back to a learned schedule, never to off.", x: 640, y: 330 },
+];
+---
+<div class="hw" data-hw>
+  <svg viewBox="0 0 760 440" class="room" role="img" aria-label="Cut-away of one office room showing where each SETU part is fitted">
+    <rect x="20" y="20" width="560" height="380" rx="6" class="wall" />
+    <rect x="20" y="370" width="560" height="30" class="floor" />
+    <rect x="380" y="150" width="150" height="120" rx="3" class="window" />
+    <path d="M455 150v120M380 210h150" class="mullion" />
+    <!-- ceiling fan -->
+    <path d="M470 20v34" class="rod" />
+    <ellipse cx="470" cy="60" rx="70" ry="6" class="blade" />
+    <circle cx="470" cy="60" r="9" class="motor" />
+    <!-- light -->
+    <rect x="160" y="24" width="120" height="8" rx="3" class="lamp" />
+    <!-- split AC -->
+    <rect x="250" y="70" width="160" height="44" rx="10" class="ac" />
+    <path d="M262 102h136" class="ac-vent" />
+    <path d="M300 122q8 10 0 20M330 122q8 10 0 20M360 122q8 10 0 20" class="air" />
+    <!-- sensor on wall -->
+    <rect x="100" y="130" width="36" height="44" rx="6" class="node" />
+    <circle cx="118" cy="146" r="5" class="eye" />
+    <path d="M136 150q20 -18 40 0M136 150q30 -30 60 0" class="ir" />
+    <!-- desk and people -->
+    <rect x="90" y="300" width="230" height="10" rx="2" class="desk" />
+    <path d="M110 310v60M300 310v60" class="desk-leg" />
+    <circle cx="160" cy="262" r="12" class="person" />
+    <path d="M142 300q18 -36 36 0" class="person" />
+    <circle cx="250" cy="262" r="12" class="person" />
+    <path d="M232 300q18 -36 36 0" class="person" />
+    <!-- panel -->
+    <rect x="600" y="160" width="130" height="220" rx="6" class="panel" />
+    <rect x="614" y="176" width="102" height="72" rx="3" class="db" />
+    <path d="M626 188v48M642 188v48M658 188v48M674 188v48M690 188v48M706 188v48" class="breaker" />
+    <circle cx="642" cy="214" r="9" class="ct" /><circle cx="674" cy="214" r="9" class="ct" />
+    <rect x="614" y="300" width="102" height="54" rx="4" class="edge" />
+    <circle cx="630" cy="327" r="3" class="led" /><circle cx="642" cy="327" r="3" class="led" />
+    <path d="M580 200h20" class="wire" />
+    {parts.map((p) => (
+      <g class="hot" data-part={p.n} tabindex="0" role="button" aria-label={p.name}>
+        <circle cx={p.x} cy={p.y} r="15" />
+        <text x={p.x} y={p.y + 5} text-anchor="middle">{p.n}</text>
+      </g>
+    ))}
+  </svg>
+  <ol class="parts">
+    {parts.map((p, i) => (
+      <li data-item={p.n} class={i === 0 ? "on" : ""}>
+        <button data-pick={p.n} aria-expanded={i === 0 ? "true" : "false"}>
+          <span class="n num">{p.n}</span>
+          <Icon name={p.icon} size={20} />
+          <strong>{p.name}</strong>
+          <span class="price cap">{p.price}</span>
+        </button>
+        <p class="small muted">{p.body}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .hw { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+  .room { width: 100%; height: auto; }
+  .wall { fill: #efe9dc; stroke: rgb(var(--ink) / 0.15); }
+  .floor { fill: #d9cdb6; }
+  .window { fill: rgb(var(--sky) / 0.35); stroke: rgb(var(--ink) / 0.3); stroke-width: 2; }
+  .mullion { stroke: rgb(var(--ink) / 0.3); stroke-width: 2; }
+  .rod { stroke: rgb(var(--ink) / 0.5); stroke-width: 3; }
+  .blade { fill: rgb(var(--ink) / 0.55); }
+  .motor { fill: rgb(var(--ink) / 0.7); }
+  .lamp { fill: #ffe7ad; stroke: rgb(var(--ink) / 0.25); }
+  .ac { fill: #fbfbf8; stroke: rgb(var(--ink) / 0.3); stroke-width: 1.5; }
+  .ac-vent { stroke: rgb(var(--ink) / 0.3); stroke-width: 2; }
+  .air { fill: none; stroke: rgb(var(--sky)); stroke-width: 2; stroke-linecap: round; }
+  .node { fill: #fff; stroke: rgb(var(--leaf)); stroke-width: 2; }
+  .eye { fill: rgb(var(--leaf)); }
+  .ir { fill: none; stroke: rgb(var(--leaf) / 0.6); stroke-width: 2; stroke-dasharray: 4 4; }
+  .desk { fill: #a68b6b; } .desk-leg { stroke: #8a7256; stroke-width: 4; }
+  .person { fill: rgb(var(--ink) / 0.35); stroke: none; }
+  .panel { fill: #d6dad6; stroke: rgb(var(--ink) / 0.3); }
+  .db { fill: #f4f5f2; stroke: rgb(var(--ink) / 0.3); }
+  .breaker { stroke: rgb(var(--ink) / 0.4); stroke-width: 6; }
+  .ct { fill: none; stroke: rgb(var(--sun)); stroke-width: 4; }
+  .edge { fill: #2b3a3c; }
+  .led { fill: rgb(var(--leaf-soft)); }
+  .wire { stroke: rgb(var(--ink) / 0.4); stroke-width: 2; }
+  .hot { cursor: pointer; outline: none; }
+  .hot circle { fill: rgb(var(--ink)); stroke: rgb(var(--paper)); stroke-width: 3; transition: fill 200ms var(--ease-ui); }
+  .hot text { fill: #fff; font: 600 14px "Inter Variable", sans-serif; pointer-events: none; }
+  .hot.on circle, .hot:focus-visible circle { fill: rgb(var(--leaf)); }
+  .parts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
+  .parts li { border-bottom: 1px solid var(--line); }
+  .parts button { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: auto auto 1fr auto; gap: var(--s3); align-items: center; padding: var(--s3) 0; }
+  .parts button:focus-visible { outline: 2px solid rgb(var(--leaf)); }
+  .parts .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-cap); font-weight: 600; background: rgb(var(--ink) / 0.08); }
+  .parts li.on .n { background: rgb(var(--leaf)); color: #fff; }
+  .parts p { display: none; padding: 0 0 var(--s4) var(--s8); }
+  .parts li.on p { display: block; animation: enter 300ms var(--ease-enter) both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(-4px); } }
+  .price { white-space: nowrap; }
+  @media (max-width: 960px) { .hw { grid-template-columns: 1fr; gap: var(--s5); } .parts p { padding-left: 0; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-hw]").forEach((root) => {
+    const pick = (n: string) => {
+      root.querySelectorAll<HTMLElement>("[data-item]").forEach((li) => {
+        const on = li.dataset.item === n;
+        li.classList.toggle("on", on);
+        li.querySelector("button")!.setAttribute("aria-expanded", String(on));
+      });
+      root.querySelectorAll<SVGGElement>("[data-part]").forEach((g) => g.classList.toggle("on", g.dataset.part === n));
+    };
+    root.querySelectorAll<HTMLElement>("[data-pick]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.pick!)));
+    root.querySelectorAll<SVGGElement>("[data-part]").forEach((g) => {
+      g.addEventListener("click", () => pick(g.dataset.part!));
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(g.dataset.part!); } });
+    });
+    pick("1");
+  });
+</script>

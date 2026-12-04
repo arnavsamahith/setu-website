@@ -1,0 +1,362 @@
+---
+// The connected landscape: wind and solar, transmission lines, a substation and a street of four
+// everyday buildings. One time value (0 to 24 h) drives everything; see src/scripts/landscape.ts.
+interface Props { id: string; mode: "auto" | "scroll"; startHour?: number; }
+const { id, mode, startHour = 11 } = Astro.props;
+
+const GROUND = 600;
+const turbines = [
+  { x: 70, base: 486, h: 150 },
+  { x: 170, base: 468, h: 172 },
+  { x: 272, base: 474, h: 156 },
+  { x: 372, base: 494, h: 132 },
+];
+// buildings, left to right along the street
+const B = {
+  school: { x: 1060, w: 128, h: 84, floors: 2, cols: 6 },
+  bank: { x: 1204, w: 92, h: 104, floors: 2, cols: 3 },
+  hostel: { x: 1312, w: 112, h: 196, floors: 5, cols: 4 },
+  office: { x: 1440, w: 124, h: 286, floors: 8, cols: 5 },
+};
+function windows(key: keyof typeof B, inset = 10, top = 14) {
+  const b = B[key];
+  const out: { x: number; y: number; w: number; h: number; floor: number; col: number }[] = [];
+  const fh = (b.h - top - 6) / b.floors;
+  const cw = (b.w - inset * 2) / b.cols;
+  for (let f = 0; f < b.floors; f++) {
+    for (let c = 0; c < b.cols; c++) {
+      out.push({
+        x: b.x + inset + c * cw + cw * 0.16,
+        y: GROUND - b.h + top + f * fh + fh * 0.22,
+        w: cw * 0.68,
+        h: fh * 0.52,
+        floor: b.floors - 1 - f,
+        col: c,
+      });
+    }
+  }
+  return out;
+}
+const win = {
+  school: windows("school", 10, 12),
+  bank: windows("bank", 12, 22),
+  hostel: windows("hostel", 10, 12),
+  office: windows("office", 8, 12),
+};
+const roof = (k: keyof typeof B) => GROUND - B[k].h;
+const FEED_Y = 392;
+const pole = { x: 1000, top: FEED_Y };
+// energy paths (pulses travel along these)
+const paths = {
+  wind: `M 60 ${486 - 30} L 372 ${494 - 30} L 520 404 Q 640 430 760 404 L 852 500`,
+  solar: `M 60 640 L 430 640 L 470 640 L 470 600 Q 640 590 852 556`,
+  school: `M 960 500 L ${pole.x} ${FEED_Y} L ${B.school.x + B.school.w / 2} ${FEED_Y} L ${B.school.x + B.school.w / 2} ${roof("school")}`,
+  bank: `M 960 500 L ${pole.x} ${FEED_Y} L ${B.bank.x + B.bank.w / 2} ${FEED_Y} L ${B.bank.x + B.bank.w / 2} ${roof("bank")}`,
+  hostel: `M 960 500 L ${pole.x} ${FEED_Y} L ${B.hostel.x + B.hostel.w / 2} ${FEED_Y} L ${B.hostel.x + B.hostel.w / 2} ${roof("hostel")}`,
+  office: `M 960 500 L ${pole.x} ${FEED_Y} L ${B.office.x} ${FEED_Y}`,
+};
+// lattice tower helper
+function tower(x: number, top: number) {
+  const base = GROUND;
+  const bw = 34, tw = 8;
+  const lines: string[] = [];
+  lines.push(`M ${x - bw} ${base} L ${x - tw} ${top} L ${x + tw} ${top} L ${x + bw} ${base}`);
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const y1 = top + ((base - top) * i) / n, y2 = top + ((base - top) * (i + 1)) / n;
+    const w1 = tw + ((bw - tw) * i) / n, w2 = tw + ((bw - tw) * (i + 1)) / n;
+    lines.push(`M ${x - w1} ${y1} L ${x + w2} ${y2} M ${x + w1} ${y1} L ${x - w2} ${y2}`);
+  }
+  lines.push(`M ${x - 46} ${top + 24} L ${x + 46} ${top + 24} M ${x - 30} ${top + 44} L ${x + 30} ${top + 44}`);
+  lines.push(`M ${x} ${top} L ${x} ${top - 16}`);
+  return lines.join(" ");
+}
+const solarRows = [0, 1, 2].map((r) => ({ y: 612 + r * 30, x0: 40 + r * 14, n: 9 - 0 }));
+---
+<figure class="scene" id={id} data-scene data-mode={mode} data-start={startHour}>
+  <div class="canvas">
+  <svg viewBox="0 110 1600 610" class="art" role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+    <title id={`${id}-title`}>A connected energy landscape</title>
+    <desc id={`${id}-desc`}>Wind turbines and a solar field feed transmission lines into a substation, which supplies a street with a school, a bank branch, a hostel and an office. The scene moves through one day and shows what SETU does in each building.</desc>
+    <defs>
+      <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" data-sky-top stop-color="#9cc3dc" />
+        <stop offset="1" data-sky-bottom stop-color="#e9eee9" />
+      </linearGradient>
+      <clipPath id={`${id}-clip`}><rect width="1600" height="720" /></clipPath>
+    </defs>
+    <g clip-path={`url(#${id}-clip)`}>
+      <rect width="1600" height="720" fill={`url(#${id}-sky)`} />
+      <g data-stars opacity="0">
+        {Array.from({ length: 46 }, (_, i) => {
+          const x = (i * 337) % 1600, y = 120 + ((i * 131) % 260);
+          return <circle cx={x} cy={y} r={i % 5 === 0 ? 1.6 : 1} fill="#fff" />;
+        })}
+      </g>
+      <circle data-sun cx="800" cy="120" r="34" fill="rgb(var(--sun))" />
+      <circle data-moon cx="1300" cy="110" r="18" fill="#eef1ea" opacity="0" />
+
+      <!-- far hills -->
+      <path class="hill-far" d="M0 500 C 140 440 300 452 440 488 S 760 540 980 516 S 1380 470 1600 500 L1600 600 L0 600Z" />
+      <!-- turbines -->
+      {turbines.map((t) => {
+        const hubY = t.base - t.h;
+        const L = t.h * 0.46;
+        return (
+          <g class="turbine">
+            <path class="tower-mast" d={`M ${t.x - 4} ${t.base} L ${t.x - 1.6} ${hubY} L ${t.x + 1.6} ${hubY} L ${t.x + 4} ${t.base} Z`} />
+            <g transform={`translate(${t.x} ${hubY})`}>
+              <g class="rotor" data-rotor>
+                {[0, 120, 240].map((a) => (
+                  <path class="blade" transform={`rotate(${a})`} d={`M -2.2 0 Q -3.4 ${-L * 0.4} 0 ${-L} Q 3 ${-L * 0.4} 2.2 0 Z`} />
+                ))}
+                <circle r="4" class="hub" />
+              </g>
+            </g>
+          </g>
+        );
+      })}
+      <!-- near hills -->
+      <path class="hill-near" d="M0 556 C 160 520 300 528 470 560 S 720 590 900 580 L 900 600 L0 600Z" />
+
+      <!-- ground -->
+      <rect y={GROUND} width="1600" height="120" class="ground" />
+      <rect x="980" y={GROUND} width="620" height="22" class="road" />
+      <path d={`M 990 ${GROUND + 11} H 1600`} class="road-line" />
+
+      <!-- wires (drawn before structures) -->
+      <path d={paths.wind} class="wire" />
+      <path d={paths.solar} class="wire wire-low" />
+      {(["school", "bank", "hostel", "office"] as const).map((k) => <path d={paths[k]} class="wire" />)}
+
+      <!-- solar field -->
+      <g class="solar">
+        {solarRows.map((r) =>
+          Array.from({ length: r.n }, (_, i) => {
+            const x = r.x0 + i * 44;
+            return <path d={`M ${x} ${r.y + 18} L ${x + 10} ${r.y} L ${x + 48} ${r.y} L ${x + 38} ${r.y + 18} Z`} class="panel-face" />;
+          })
+        )}
+        <rect x="452" y="626" width="26" height="22" rx="2" class="box" />
+      </g>
+
+      <!-- transmission towers -->
+      <path d={tower(520, 380)} class="lattice" />
+      <path d={tower(760, 380)} class="lattice" />
+
+      <!-- substation -->
+      <g class="substation" data-hit="substation" tabindex="0" role="button" aria-label="Substation">
+        <rect x="836" y="500" width="132" height="100" class="yard" />
+        <path d="M 852 500 V 470 H 950 V 500 M 880 470 V 500 M 920 470 V 500" class="lattice" />
+        <rect x="852" y="548" width="34" height="40" rx="2" class="box" />
+        <rect x="910" y="548" width="34" height="40" rx="2" class="box" />
+        <path d="M 856 556 h26 M 856 564 h26 M 856 572 h26 M 914 556 h26 M 914 564 h26 M 914 572 h26" class="fins" />
+        <path d={Array.from({ length: 23 }, (_, i) => `M ${838 + i * 6} 600 V 584`).join(" ")} class="fence" />
+        <path d="M 836 584 H 968" class="fence" />
+        <g data-signal opacity="0">
+          <circle cx="902" cy="466" r="14" class="ring" />
+          <circle cx="902" cy="466" r="28" class="ring" />
+          <circle cx="902" cy="466" r="44" class="ring" />
+        </g>
+      </g>
+      <!-- distribution pole -->
+      <path d={`M ${pole.x} ${GROUND} V ${pole.top - 8} M ${pole.x - 16} ${pole.top} H ${pole.x + 16}`} class="pole" />
+
+      <!-- buildings -->
+      <g class="bld school" data-hit="school" tabindex="0" role="button" aria-label="School">
+        <rect x={B.school.x} y={roof("school")} width={B.school.w} height={B.school.h} class="wall wall-warm" />
+        <rect x={B.school.x - 4} y={roof("school") - 6} width={B.school.w + 8} height="8" class="parapet" />
+        <path d={`M ${B.school.x + B.school.w - 14} ${roof("school") - 6} V ${roof("school") - 52}`} class="pole" />
+        <rect x={B.school.x + B.school.w - 14} y={roof("school") - 52} width="20" height="12" fill="rgb(var(--sun))" />
+        {win.school.map((w) => <rect x={w.x} y={w.y} width={w.w} height={w.h} class="glass" />)}
+      </g>
+      <g class="bld bank" data-hit="bank" tabindex="0" role="button" aria-label="Bank branch">
+        <rect x={B.bank.x} y={roof("bank")} width={B.bank.w} height={B.bank.h} class="wall wall-stone" />
+        <path d={`M ${B.bank.x - 6} ${roof("bank")} L ${B.bank.x + B.bank.w / 2} ${roof("bank") - 18} L ${B.bank.x + B.bank.w + 6} ${roof("bank")} Z`} class="parapet" />
+        {[0, 1, 2, 3].map((i) => <rect x={B.bank.x + 8 + i * 24} y={GROUND - 34} width="6" height="34" class="column" />)}
+        {win.bank.filter((w) => w.floor === 1).map((w) => <rect x={w.x} y={w.y} width={w.w} height={w.h} class="glass" />)}
+      </g>
+      <g class="bld hostel" data-hit="hostel" tabindex="0" role="button" aria-label="Hostel">
+        <rect x={B.hostel.x} y={roof("hostel")} width={B.hostel.w} height={B.hostel.h} class="wall wall-warm2" />
+        <!-- roof: water tank and panels -->
+        <rect x={B.hostel.x + 8} y={roof("hostel") - 30} width="26" height="30" rx="3" class="tank" />
+        <rect x={B.hostel.x + 10} y={roof("hostel") - 28} width="22" height="26" rx="2" class="tank-water" data-tank />
+        <path d={`M ${B.hostel.x + 48} ${roof("hostel") - 4} l 10 -12 h 22 l -10 12 Z M ${B.hostel.x + 80} ${roof("hostel") - 4} l 10 -12 h 22 l -10 12 Z`} class="panel-face" />
+        {win.hostel.map((w) => <rect x={w.x} y={w.y} width={w.w} height={w.h} class="glass" />)}
+        {Array.from({ length: B.hostel.floors - 1 }, (_, f) => (
+          <path d={`M ${B.hostel.x} ${roof("hostel") + 12 + (f + 1) * ((B.hostel.h - 18) / B.hostel.floors)} h ${B.hostel.w}`} class="slab" />
+        ))}
+      </g>
+      <g class="bld office" data-hit="office" tabindex="0" role="button" aria-label="Office">
+        <rect x={B.office.x} y={roof("office")} width={B.office.w} height={B.office.h} class="wall wall-cool" />
+        <rect x={B.office.x - 3} y={roof("office") - 6} width={B.office.w + 6} height="8" class="parapet" />
+        <!-- rooftop AC outdoor units -->
+        {[0, 1, 2].map((i) => (
+          <g data-odu={i}>
+            <rect x={B.office.x + 10 + i * 38} y={roof("office") - 26} width="30" height="20" rx="2" class="odu" />
+            <circle cx={B.office.x + 25 + i * 38} cy={roof("office") - 16} r="6" class="odu-fan" />
+          </g>
+        ))}
+        {win.office.map((w) => <rect x={w.x} y={w.y} width={w.w} height={w.h} class="glass" />)}
+        <rect x={B.office.x + B.office.w / 2 - 12} y={GROUND - 26} width="24" height="26" class="door" />
+      </g>
+      <!-- night flush streams -->
+      <g data-flush opacity="0">
+        {[0, 1, 2].map((i) => (
+          <path d={`M 1600 ${400 + i * 58} q -8 -6 -16 0 t -16 0 t -14 0`} class="flush" />
+        ))}
+      </g>
+
+      <!-- darkness -->
+      <rect width="1600" height="720" class="night" data-night opacity="0" />
+
+      <!-- lights layer (above the darkness) -->
+      <g data-lights>
+        {(["school", "bank", "hostel", "office"] as const).map((k) =>
+          (k === "bank" ? win.bank.filter((w) => w.floor === 1) : win[k]).map((w, i) => (
+            <rect x={w.x} y={w.y} width={w.w} height={w.h} class="lit" data-b={k} data-floor={w.floor} data-col={w.col} data-i={i} opacity="0" />
+          ))
+        )}
+        <circle data-lamp cx={pole.x} cy={pole.top - 8} r="3" fill="rgb(var(--sun))" opacity="0" />
+      </g>
+      <!-- energy pulses -->
+      <g data-pulses></g>
+      <!-- callouts -->
+      <g data-callouts></g>
+    </g>
+  </svg>
+  <div class="labels" data-labels></div>
+  <div class="tip" data-tip role="status" hidden></div>
+  </div>
+
+  <div class="hud" aria-live="off">
+    <div class="clock">
+      <span class="cap">{mode === "auto" ? "A day in Delhi, with SETU" : "Time"}</span>
+      <strong class="num" data-clock>11:00</strong>
+    </div>
+    <div class="tariff" data-tariff>
+      <span class="dot"></span><span data-tariff-label>Solar hours</span>
+    </div>
+    <div class="load">
+      <div class="load-top">
+        <span class="cap">Office building load</span>
+        <strong class="num" data-kw>0 kW</strong>
+      </div>
+      <svg viewBox="0 0 240 64" class="spark" data-spark preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="legend cap"><span><i class="k-normal"></i>Without SETU</span><span><i class="k-setu"></i>With SETU</span></div>
+    </div>
+  </div>
+  {mode === "auto" && (
+    <button class="playpause btn btn-quiet btn-sm" data-playpause aria-pressed="false">
+      <span data-pp-label>Pause</span>
+    </button>
+  )}
+</figure>
+
+<style>
+  .scene { position: relative; margin: 0; border-radius: var(--r-lg); overflow: hidden; background: rgb(var(--sky) / 0.2); }
+  .art { width: 100%; height: auto; }
+  .hill-far { fill: #c9d6c4; }
+  .hill-near { fill: #b6c8ae; }
+  .ground { fill: #a9bd9c; }
+  .road { fill: #8f9690; }
+  .road-line { stroke: rgb(255 255 255 / 0.6); stroke-width: 2; stroke-dasharray: 14 12; fill: none; }
+  .tower-mast { fill: #f4f5f1; stroke: rgb(var(--ink) / 0.25); stroke-width: 0.6; }
+  .blade { fill: #f7f8f4; stroke: rgb(var(--ink) / 0.25); stroke-width: 0.6; }
+  .hub { fill: #e4e7e1; stroke: rgb(var(--ink) / 0.3); stroke-width: 0.6; }
+  .rotor { animation: spin 6s linear infinite; transform-origin: 0 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .wire { fill: none; stroke: rgb(var(--ink) / 0.45); stroke-width: 1.2; }
+  .wire-low { stroke: rgb(var(--ink) / 0.3); }
+  .lattice { fill: none; stroke: rgb(var(--ink) / 0.55); stroke-width: 1.3; stroke-linejoin: round; }
+  .panel-face { fill: #2f5873; stroke: #6f93ab; stroke-width: 0.8; }
+  .box { fill: #d9ddd6; stroke: rgb(var(--ink) / 0.35); stroke-width: 1; }
+  .yard { fill: #b9c0b3; }
+  .fins { stroke: rgb(var(--ink) / 0.35); stroke-width: 1; }
+  .fence { stroke: rgb(var(--ink) / 0.4); stroke-width: 1; fill: none; }
+  .ring { fill: none; stroke: rgb(var(--sun)); stroke-width: 2; }
+  .pole { stroke: #6b5a48; stroke-width: 3; fill: none; stroke-linecap: round; }
+  .wall { stroke: rgb(var(--ink) / 0.2); stroke-width: 1; }
+  .wall-warm { fill: #e7d6bb; }
+  .wall-warm2 { fill: #dcc3a6; }
+  .wall-stone { fill: #e9e6de; }
+  .wall-cool { fill: #cfd9dc; }
+  .parapet { fill: #b7b2a7; }
+  .column { fill: #f6f4ee; stroke: rgb(var(--ink) / 0.2); stroke-width: 0.8; }
+  .slab { stroke: rgb(var(--ink) / 0.18); stroke-width: 1; }
+  .glass { fill: #6f8b99; }
+  .lit { fill: #ffd98a; transition: opacity 400ms var(--ease-ui); }
+  .door { fill: #4f5d61; }
+  .odu { fill: #eef0ec; stroke: rgb(var(--ink) / 0.4); stroke-width: 1; }
+  .odu-fan { fill: none; stroke: rgb(var(--ink) / 0.4); stroke-width: 1; }
+  .tank { fill: #3d4a4c; }
+  .tank-water { fill: rgb(var(--sky)); transform-box: fill-box; transform-origin: bottom; transition: transform 500ms var(--ease-ui); }
+  .flush { fill: none; stroke: rgb(var(--sky)); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 6 6; animation: dash 1.2s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -24; } }
+  .night { fill: rgb(var(--night)); pointer-events: none; }
+  .bld, .substation { cursor: pointer; outline: none; }
+  .bld:focus-visible .wall, .substation:focus-visible .yard { stroke: rgb(var(--leaf)); stroke-width: 3; }
+  @media (hover: hover) { .bld:hover .wall { stroke: rgb(var(--ink) / 0.6); } }
+  :global(.pulse) { fill: rgb(var(--sun)); }
+  :global(.pulse-grid) { fill: #ffffff; stroke: rgb(var(--sky)); stroke-width: 1.5; }
+  :global(.callout rect) { fill: rgb(var(--white) / 0.94); stroke: rgb(var(--ink) / 0.15); }
+  :global(.callout text) { font: 500 14px "Inter Variable", system-ui, sans-serif; fill: rgb(var(--ink)); }
+  :global(.callout .sub) { font-weight: 400; fill: rgb(var(--ink) / 0.65); }
+  :global(.callout line) { stroke: rgb(var(--ink) / 0.45); stroke-width: 2; }
+  :global(.callout circle) { fill: rgb(var(--leaf)); }
+  :global(.callout.warn circle) { fill: rgb(var(--heat)); }
+  :global(.callout.grid circle) { fill: rgb(var(--sun)); }
+  :global(.callout) { animation: pop 400ms var(--ease-enter) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+
+  .canvas { position: relative; }
+  .labels { position: absolute; inset: 0; pointer-events: none; }
+  :global(.label) {
+    position: absolute; transform: translate(-100%, -100%);
+    background: rgb(var(--white) / 0.95); border: 1px solid rgb(var(--ink) / 0.14); border-radius: var(--r-md);
+    padding: var(--s2) var(--s3); box-shadow: 0 6px 20px rgb(var(--ink) / 0.08); white-space: nowrap;
+    animation: pop 400ms var(--ease-enter) both;
+  }
+  :global(.label strong) { display: block; font-size: var(--t-small); font-weight: 600; line-height: 1.3; }
+  :global(.label span) { display: block; font-size: var(--t-cap); color: var(--text-2); line-height: 1.4; }
+  :global(.label.warn) { border-color: rgb(var(--heat) / 0.5); }
+  :global(.label.grid) { border-color: rgb(var(--sun) / 0.7); }
+  .hud { display: grid; grid-template-columns: auto auto 1fr; gap: var(--s6); align-items: center; padding: var(--s4) var(--s5); background: rgb(var(--white) / 0.75); border-top: 1px solid rgb(var(--ink) / 0.1); }
+  .clock { display: grid; }
+  .clock strong { font-size: var(--t-h3); font-weight: 600; line-height: 1.2; }
+  .tariff { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-small); font-weight: 500; }
+  .tariff .dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--leaf)); }
+  .tariff[data-state="solar"] .dot { background: rgb(var(--sun)); }
+  .tariff[data-state="peak"] .dot { background: rgb(var(--heat)); }
+  .load { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s4); align-items: center; }
+  .load-top { display: grid; }
+  .load-top strong { font-size: var(--t-lead); font-weight: 600; }
+  .spark { width: 100%; height: 40px; overflow: visible; }
+  .legend { display: grid; gap: var(--s1); }
+  .legend i { display: inline-block; width: 12px; height: 2px; vertical-align: middle; margin-right: var(--s2); }
+  .k-normal { background: rgb(var(--ink) / 0.4); }
+  .k-setu { background: rgb(var(--leaf)); height: 3px !important; }
+  .playpause { position: absolute; right: var(--s3); top: var(--s3); background: rgb(var(--white) / 0.9); }
+  .tip {
+    position: absolute; left: var(--s3); bottom: var(--s3); max-width: 320px;
+    background: rgb(var(--white) / 0.97); border: 1px solid rgb(var(--ink) / 0.12); border-radius: var(--r-md);
+    padding: var(--s3) var(--s4); font-size: var(--t-small); box-shadow: 0 8px 24px rgb(var(--ink) / 0.08);
+  }
+  @media (max-width: 760px) {
+    .hud { grid-template-columns: auto 1fr; gap: var(--s3) var(--s4); padding: var(--s3); }
+    .load { grid-column: 1 / -1; grid-template-columns: auto 1fr; }
+    .legend { display: none; }
+    :global(.label) { padding: var(--s1) var(--s2); }
+    :global(.label span) { display: none; }
+    .tip { left: var(--s2); right: var(--s2); bottom: var(--s2); max-width: none; }
+    .playpause { top: auto; bottom: var(--s2); right: var(--s2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rotor, .flush { animation: none; }
+  }
+</style>
+
+<script>
+  import { mountScene } from "../scripts/landscape";
+  document.querySelectorAll<HTMLElement>("[data-scene]").forEach((el) => mountScene(el));
+</script>

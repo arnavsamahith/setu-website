@@ -1,0 +1,102 @@
+---
+import Landscape from "./Landscape.astro";
+const steps = [
+  { h: 5.0, t: "05:00", title: "Night flushing", body: "Fans pull cool night air through the office before anyone arrives, so the ACs start the day with less work. It only runs when outdoors is at least 2 °C cooler." },
+  { h: 8.34, t: "08:20", title: "Cooling starts late, on purpose", body: "The building model knows how fast each room cools. Today 40 minutes is enough, so the ACs start at 08:20 instead of 07:30." },
+  { h: 10.0, t: "10:00", title: "Pumps and heaters run on sunshine", body: "The hostel tank fills and water heaters warm up during solar hours, when power is cheaper and cleaner." },
+  { h: 11.5, t: "11:00", title: "Fans first, then the AC", body: "Each room gets a comfort band from India's adaptive comfort standard. SETU raises fan speed before it lowers the AC, and never sets an AC below 24 °C." },
+  { h: 13.6, t: "13:30", title: "An empty room stops costing money", body: "Radar presence, not cameras, sees the meeting room is empty. Lights go off and the room may drift 2 °C until someone walks in." },
+  { h: 15.3, t: "15:10", title: "A fault becomes a work order", body: "Outdoor unit 2 is drawing 18% more power for the same cooling. The facility manager gets a WhatsApp work order: clean the condenser, worth ₹4,100 a month." },
+  { h: 16.5, t: "16:30", title: "The grid asks for help", body: "The utility signals an evening event. SETU checks every room and offers 32 kW for two hours without leaving the comfort band." },
+  { h: 17.6, t: "17:00 to 19:00", title: "Peak hours, nobody notices", body: "ACs take turns, fans carry comfort and pumps wait. The building draws 73 kW less than a normal building in the same hours." },
+  { h: 19.8, t: "19:30", title: "Everyone has gone home", body: "ACs, lights and plug loads left on after hours are switched off. A normal office still burns power here every night." },
+  { h: 22.5, t: "Every Sunday", title: "The owner gets the proof", body: "A weekly report shows units saved, rupees saved and comfortable hours, measured against a weather-adjusted baseline." },
+];
+---
+<section class="story section" id="day" aria-labelledby="day-title">
+  <div class="wrap head">
+    <span class="eyebrow">One connected day</span>
+    <h2 id="day-title">What SETU does in a building, hour by hour</h2>
+    <p class="lead">Scroll through a hot Delhi weekday. The load line is the reference office as modelled for that day, with and without SETU.</p>
+  </div>
+  <div class="wrap grid" data-story>
+    <div class="stage">
+      <div class="sticky">
+        <Landscape id="story-scene" mode="scroll" startHour={5} />
+        <div class="scrub">
+          <label for="scrub" class="cap">Drag through the day</label>
+          <input id="scrub" type="range" min="0" max="2399" value="500" data-scrub aria-valuetext="05:00" />
+        </div>
+      </div>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step" data-step={i} data-hour={s.h}>
+          <span class="time num">{s.t}</span>
+          <h3>{s.title}</h3>
+          <p class="body">{s.body}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s7); align-items: stretch; }
+  .sticky { position: sticky; top: calc(var(--s8) + var(--s5)); }
+  .scrub { margin-top: var(--s3); display: grid; gap: var(--s1); }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .step { min-height: 54vh; padding: var(--s6) 0; display: flex; flex-direction: column; justify-content: center; opacity: 0.35; transition: opacity 400ms var(--ease-ui); }
+  .step:first-child { padding-top: 0; }
+  .step:last-child { min-height: 50vh; }
+  .step.active { opacity: 1; }
+  .step h3 { margin: var(--s2) 0 var(--s3); }
+  .time { font-size: var(--t-small); font-weight: 600; color: rgb(var(--leaf)); }
+  @media (max-width: 960px) {
+    .grid { grid-template-columns: 1fr; gap: 0; }
+    .sticky { top: var(--s8); z-index: 2; background: rgb(var(--paper)); padding-bottom: var(--s2); }
+    .step { min-height: 46vh; opacity: 1; }
+    .scrub { display: none; }
+  }
+</style>
+
+<script>
+  import type { SceneController } from "../scripts/landscape";
+  import { fmtTime } from "../scripts/landscape";
+  const root = document.querySelector<HTMLElement>("[data-story]");
+  if (root) {
+    const sceneEl = root.querySelector<HTMLElement & { setuScene?: SceneController }>("[data-scene]")!;
+    const steps = Array.from(root.querySelectorAll<HTMLElement>("[data-step]"));
+    const scrub = root.querySelector<HTMLInputElement>("[data-scrub]")!;
+    const hours = steps.map((s) => Number(s.dataset.hour));
+    let target = hours[0], shown = hours[0], raf = 0;
+    const scene = () => sceneEl.setuScene;
+    function tick() {
+      const diff = target - shown;
+      shown = Math.abs(diff) < 0.01 ? target : shown + diff * 0.12;
+      scene()?.set(shown);
+      scrub.value = String(Math.round(shown * 100));
+      scrub.setAttribute("aria-valuetext", fmtTime(shown));
+      raf = shown === target ? 0 : requestAnimationFrame(tick);
+    }
+    const go = (h: number) => { target = h; if (!raf) raf = requestAnimationFrame(tick); };
+    function onScroll() {
+      const mid = window.innerHeight * 0.55;
+      let idx = 0;
+      steps.forEach((s, i) => { if (s.getBoundingClientRect().top < mid) idx = i; });
+      const s = steps[idx], next = steps[idx + 1];
+      let h = hours[idx];
+      if (next) {
+        const a = s.getBoundingClientRect().top, b = next.getBoundingClientRect().top;
+        const f = Math.min(1, Math.max(0, (mid - a) / (b - a)));
+        h = hours[idx] + (hours[idx + 1] - hours[idx]) * Math.max(0, f - 0.35) / 0.65;
+      }
+      steps.forEach((el, i) => el.classList.toggle("active", i === idx));
+      go(h);
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    scrub.addEventListener("input", () => { target = shown = Number(scrub.value) / 100; scene()?.set(shown); });
+    const init = () => onScroll();
+    if (sceneEl.setuScene) init(); else sceneEl.addEventListener("scene:ready", init, { once: true });
+  }
+</script>

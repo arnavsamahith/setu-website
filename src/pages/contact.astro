@@ -1,0 +1,82 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Book a building assessment" description="Tell us about one building and we will send back what SETU would save there, based on your own bills.">
+  <section class="section">
+    <div class="wrap grid">
+      <div>
+        <span class="eyebrow">Book a building assessment</span>
+        <h1>Tell us about one building</h1>
+        <p class="lead">We will look at your last 12 months of electricity bills and a short checklist, and send back what SETU would save there, with the numbers behind it.</p>
+        <ol class="next small" id="pilot">
+          <li><strong>Within two working days</strong> we reply and ask for your bills.</li>
+          <li><strong>Within a week</strong> you get a building-specific estimate: units, rupees, payback and comfort.</li>
+          <li><strong>If it makes sense</strong>, installation takes about a day, and SETU learns the building in two weeks.</li>
+        </ol>
+        <p class="small muted">We are running our first installations as a pilot programme. Utilities and aggregators interested in a feeder pilot can use the same form.</p>
+      </div>
+      <form class="form" data-form novalidate>
+        <div class="row">
+          <label class="field">Your name<input class="input" name="name" autocomplete="name" required /></label>
+          <label class="field">Organisation<input class="input" name="org" autocomplete="organization" required /></label>
+        </div>
+        <div class="row">
+          <label class="field">Building type
+            <select class="input" name="type" required>
+              <option value="">Choose one</option>
+              <option>Office</option><option>Bank branch</option><option>Hostel</option><option>School or college</option>
+              <option>Clinic or hospital</option><option>Hotel</option><option>Housing society</option><option>Utility or aggregator</option><option>Other</option>
+            </select>
+          </label>
+          <label class="field">City<input class="input" name="city" autocomplete="address-level2" required /></label>
+        </div>
+        <div class="row">
+          <label class="field">Floor area, m² (approximate)<input class="input" name="area" type="number" min="50" inputmode="numeric" /></label>
+          <label class="field">Monthly electricity bill, ₹<input class="input" name="bill" type="number" min="0" inputmode="numeric" /></label>
+        </div>
+        <div class="row">
+          <label class="field">Email<input class="input" name="email" type="email" autocomplete="email" required /></label>
+          <label class="field">Phone<input class="input" name="phone" type="tel" autocomplete="tel" /></label>
+        </div>
+        <p class="err small" data-err hidden>Please fill in your name, organisation, building type, city and a valid email.</p>
+        <button class="btn btn-primary" type="submit">Send</button>
+        <div class="ok" data-ok hidden role="status">
+          <strong>Thank you.</strong>
+          <p class="small muted">We have your details and will reply within two working days.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: var(--s8); align-items: start; }
+  h1 { margin-bottom: var(--s4); }
+  .next { margin: var(--s6) 0; padding-left: var(--s5); display: grid; gap: var(--s3); color: var(--text-2); }
+  .next strong { color: var(--text); }
+  .form { display: grid; gap: var(--s4); padding: var(--s6); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--fill); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); }
+  .err { color: rgb(var(--heat)); }
+  .form button { justify-self: start; }
+  .ok { padding: var(--s4); border-radius: var(--r-md); background: rgb(var(--leaf) / 0.08); border: 1px solid rgb(var(--leaf) / 0.3); }
+  @media (max-width: 860px) { .grid, .row { grid-template-columns: 1fr; gap: var(--s5); } .form { padding: var(--s4); } }
+</style>
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-form]")!;
+  const err = form.querySelector<HTMLElement>("[data-err]")!;
+  const ok = form.querySelector<HTMLElement>("[data-ok]")!;
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { err.hidden = false; form.querySelector<HTMLElement>(":invalid")?.focus(); return; }
+    err.hidden = true;
+    const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    btn.disabled = true; btn.textContent = "Sending";
+    const data = Object.fromEntries(new FormData(form).entries());
+    let sent = false;
+    try {
+      const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      sent = r.ok;
+    } catch { sent = false; }
+    if (sent) { btn.hidden = true; ok.hidden = false; }
+    else { btn.disabled = false; btn.textContent = "Send"; err.textContent = "We could not send this just now. Please try again in a minute."; err.hidden = false; }
+  });
+</script>

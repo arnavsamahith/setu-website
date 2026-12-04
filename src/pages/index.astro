@@ -1,0 +1,131 @@
+---
+import Base from "../layouts/Base.astro";
+import Landscape from "../components/Landscape.astro";
+import DayStory from "../components/DayStory.astro";
+import Evidence from "../components/Evidence.astro";
+import RoomConsole from "../components/RoomConsole.astro";
+import Hardware from "../components/Hardware.astro";
+import Engines from "../components/Engines.astro";
+import Stakeholders from "../components/Stakeholders.astro";
+import Behaviours from "../components/Behaviours.astro";
+import Estimator from "../components/Estimator.astro";
+import Products from "../components/Products.astro";
+---
+<Base title="SETU" description="SETU cuts the electricity bill of everyday Indian buildings by about a fifth while keeping every room comfortable. It fits existing ACs, fans and pumps and pays back in about seven months.">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">For offices, bank branches, hostels and schools</span>
+          <h1 class="display">Cut your building's electricity bill by a fifth. Keep every room comfortable.</h1>
+        </div>
+        <div class="side">
+          <p class="lead">SETU fits the ACs, fans and pumps you already have, learns your building in two weeks, and pays for itself in about seven months.</p>
+          <div class="actions">
+            <a href="/contact" class="btn btn-primary">Book a building assessment</a>
+            <a href="#day" class="textlink">See it run a day</a>
+          </div>
+        </div>
+      </div>
+      <div class="art">
+        <Landscape id="hero-scene" mode="auto" startHour={6} />
+        <p class="cap hint">Tap any building or the substation to see what SETU does there.</p>
+      </div>
+    </div>
+  </section>
+  <Evidence />
+  <DayStory />
+
+  <section class="section" id="room" aria-labelledby="room-title">
+    <div class="wrap">
+      <div class="head split">
+        <div>
+          <span class="eyebrow">Inside one room</span>
+          <h2 id="room-title">Every room gets its own comfort band</h2>
+        </div>
+        <p class="lead">A fixed 24 °C wastes cooling on mild days and empty rooms. SETU works out what people in each room will find comfortable, uses fans first, and only then the AC. This is the real decision log for one open-office room on a spring day in Delhi. Drag across the chart.</p>
+      </div>
+      <div class="reveal"><RoomConsole /></div>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">What we install</span>
+        <h2 id="install-title">Two technicians, one day. No rewiring of your ACs. No cameras.</h2>
+        <p class="lead">SETU works with the split ACs, fans and switchboards already in the building. Fitting happens after hours, so nobody's work stops.</p>
+      </div>
+      <Hardware />
+    </div>
+  </section>
+
+  <Stakeholders />
+
+  <section class="section" id="engines" aria-labelledby="engines-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">How it decides</span>
+        <h2 id="engines-title">Six engines around one model of your building</h2>
+        <p class="lead">Each engine does one job. Select one to see what it does and what it hands to the others.</p>
+      </div>
+      <Engines />
+    </div>
+  </section>
+
+  <section class="section" id="behaviours" aria-labelledby="beh-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Built for Indian buildings</span>
+        <h2 id="beh-title">Small rules that add up</h2>
+      </div>
+      <Behaviours />
+    </div>
+  </section>
+
+  <section class="section" id="estimate" aria-labelledby="est-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Who it is for</span>
+        <h2 id="est-title">What would SETU save in your building?</h2>
+        <p class="lead">Pick a building type and a city. Numbers come from our full-year model of that building on that city's real weather. Clinics, small hotels and housing societies follow the same patterns.</p>
+      </div>
+      <Estimator />
+    </div>
+  </section>
+
+  <section class="section" id="plans" aria-labelledby="plans-title">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Three ways in</span>
+        <h2 id="plans-title">Start with your bills. Grow into the grid.</h2>
+      </div>
+      <Products />
+    </div>
+  </section>
+
+  <section class="section closing">
+    <div class="wrap closing-grid">
+      <h2>Tell us about one building. We will send back what SETU would save there.</h2>
+      <div>
+        <p class="body">We look at 12 months of bills and a short walk-through checklist, then send a building-specific estimate with the numbers behind it.</p>
+        <a href="/contact" class="btn btn-primary">Book a building assessment</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: var(--s8) 0 var(--s6); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s7); align-items: end; margin-bottom: var(--s7); }
+  .display { font-size: var(--t-display); line-height: 1.02; letter-spacing: -0.035em; max-width: 14ch; }
+  .actions { display: flex; align-items: center; gap: var(--s5); margin-top: var(--s5); flex-wrap: wrap; }
+  .hint { margin-top: var(--s2); }
+  .split { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: end; }
+  .closing { background: rgb(var(--leaf) / 0.06); }
+  .closing-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: end; }
+  .closing-grid .body { margin-bottom: var(--s5); }
+  @media (max-width: 860px) { .split, .closing-grid { grid-template-columns: 1fr; gap: var(--s4); } }
+  @media (max-width: 1080px) { .display { font-size: var(--t-h1); } }
+  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: var(--s5); margin-bottom: var(--s6); } .hero { padding-top: var(--s6); } }
+</style>

@@ -1,0 +1,259 @@
+---
+import floor from "../data/floor_office_delhi.json";
+const zones = (floor as any).zones as any[];
+const typeName: Record<string, string> = { open_office: "Open office", meeting_room: "Meeting room", cabin: "Cabin" };
+const counters: Record<string, number> = {};
+const named = zones.map((z) => { counters[z.type] = (counters[z.type] ?? 0) + 1; return { ...z, name: `${typeName[z.type]} ${counters[z.type]}` }; });
+const list = [named[0], named[1], named[2], named[30], named[31], named[36]];
+---
+<div class="console" data-console>
+  <aside class="side">
+    <div class="bname">
+      <span class="cap">Building</span>
+      <strong>Reference office</strong>
+      <span class="cap">New Delhi · 5,000 m² · 40 rooms</span>
+    </div>
+    <div class="rooms">
+      <span class="cap">Rooms at 15:00</span>
+      <ul>
+        {list.map((z, i) => (
+          <li class={i === 0 ? "on" : ""}>
+            <span class={`dot ${z.ppl === 0 ? "empty" : z.inBand && z.co2ok ? "ok" : "drift"}`}></span>
+            <span class="rn">{z.name}</span>
+            <span class="num cap">{z.ppl === 0 ? "empty" : `${z.air.toFixed(1)} °C`}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div>
+        <strong>Open office 1</strong>
+        <span class="cap">125 m² · 13 desks · Tuesday 15 April</span>
+      </div>
+      <div class="seg" role="group" aria-label="Show decisions for">
+        <button aria-pressed="true" data-view="setu">With SETU</button>
+        <button aria-pressed="false" data-view="normal">Normal building</button>
+      </div>
+    </header>
+    <div class="cbody">
+      <div class="chartcol">
+        <div class="chart-head">
+          <span class="cap">Room temperature, °C</span>
+          <span class="keys cap">
+            <span><i class="k band"></i>Comfort band</span>
+            <span><i class="k setu"></i>With SETU</span>
+            <span><i class="k normal"></i>Normal building</span>
+            <span><i class="k out"></i>Outdoors</span>
+          </span>
+        </div>
+        <div class="chartbox">
+          <div class="skeleton when-loading" style="height: 100%"></div>
+          <svg viewBox="0 0 640 230" class="chart" data-chart role="img" aria-label="Room temperature through the day with and without SETU, with the comfort band and outdoor temperature"></svg>
+        </div>
+        <div class="chart-head"><span class="cap">Room power, kW</span></div>
+        <svg viewBox="0 0 640 70" class="chart power" data-power aria-hidden="true"></svg>
+        <div class="controls">
+          <button class="btn btn-quiet btn-sm" data-play aria-label="Play the day">Play</button>
+          <input type="range" min="24" max="88" value="44" data-scrub aria-label="Time of day" />
+          <strong class="num time" data-time>11:00</strong>
+        </div>
+      </div>
+      <div class="now">
+        <dl class="readings">
+          <div><dt>Air</dt><dd class="num" data-r="air">0</dd></div>
+          <div><dt>Feels like</dt><dd class="num" data-r="felt">0</dd></div>
+          <div><dt>CO₂</dt><dd class="num" data-r="co2">0</dd></div>
+          <div><dt>People</dt><dd class="num" data-r="ppl">0</dd></div>
+          <div><dt>Ceiling fans</dt><dd class="num" data-r="fan">0</dd></div>
+          <div><dt>Air conditioner</dt><dd class="num" data-r="ac">0</dd></div>
+        </dl>
+        <div class="decision" aria-live="polite">
+          <span class="cap">What SETU is doing</span>
+          <p data-decision></p>
+        </div>
+        <button class="btn btn-quiet btn-sm override" data-override>Someone taps "Too warm"</button>
+        <div class="today">
+          <div><span class="cap">Room energy today</span><strong class="num" data-kwh></strong></div>
+          <div><span class="cap">Occupied time comfortable</span><strong class="num" data-comf></strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .console {
+    display: grid; grid-template-columns: 220px minmax(0, 1fr);
+    border: 1px solid var(--line-strong); border-radius: var(--r-lg); overflow: hidden;
+    background: rgb(var(--white) / 0.7); box-shadow: 0 24px 64px rgb(var(--ink) / 0.08);
+    font-size: var(--t-small);
+  }
+  .side { background: rgb(var(--leaf) / 0.06); border-right: 1px solid var(--line); padding: var(--s4); display: grid; align-content: start; gap: var(--s5); }
+  .bname { display: grid; gap: var(--s1); }
+  .bname strong { font-size: var(--t-body); }
+  .rooms ul { list-style: none; padding: 0; margin: var(--s2) 0 0; display: grid; gap: var(--s1); }
+  .rooms li { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s2); align-items: center; padding: var(--s2); border-radius: var(--r-sm); }
+  .rooms li.on { background: rgb(var(--white) / 0.9); box-shadow: 0 0 0 1px var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.ok { background: rgb(var(--leaf)); }
+  .dot.drift { background: rgb(var(--sun)); }
+  .dot.empty { background: rgb(var(--ink) / 0.25); }
+  .main { min-width: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .top > div:first-child { display: grid; }
+  .top strong { font-size: var(--t-body); }
+  .cbody { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+  .chartcol { padding: var(--s4) var(--s5); min-width: 0; }
+  .chart-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s1); }
+  .keys { display: flex; gap: var(--s3); flex-wrap: wrap; }
+  .k { display: inline-block; width: 12px; height: 3px; margin-right: var(--s1); vertical-align: middle; }
+  .k.band { height: 8px; background: rgb(var(--leaf) / 0.16); }
+  .k.setu { background: rgb(var(--leaf)); }
+  .k.normal { background: rgb(var(--ink) / 0.45); }
+  .k.out { background: rgb(var(--sun)); }
+  .chartbox { position: relative; aspect-ratio: 640 / 230; }
+  .chartbox .skeleton { position: absolute; inset: 0; }
+  .chart { width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: crosshair; }
+  .power { margin-bottom: var(--s3); }
+  .controls { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s3); align-items: center; }
+  .time { font-size: var(--t-body); min-width: 48px; text-align: right; }
+  .now { border-left: 1px solid var(--line); padding: var(--s4); display: grid; gap: var(--s4); align-content: start; }
+  .readings { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin: 0; }
+  .readings dt { color: var(--text-3); font-size: var(--t-cap); }
+  .readings dd { margin: 0; font-size: var(--t-body); font-weight: 600; }
+  .decision { padding: var(--s3); border-radius: var(--r-md); background: rgb(var(--leaf) / 0.07); border: 1px solid rgb(var(--leaf) / 0.18); min-height: 120px; }
+  .decision p { margin-top: var(--s1); color: var(--text); }
+  .decision.override { background: rgb(var(--sun) / 0.12); border-color: rgb(var(--sun) / 0.4); }
+  .today { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--line); }
+  .today div { display: grid; }
+  .today strong { font-size: var(--t-small); }
+  @media (max-width: 1080px) { .cbody { grid-template-columns: 1fr; } .now { border-left: 0; border-top: 1px solid var(--line); } }
+  @media (max-width: 760px) { .console { grid-template-columns: 1fr; } .side { display: none; } .chartcol { padding: var(--s3); } .top { padding: var(--s3); } }
+</style>
+
+<script>
+  import room from "../data/room_day_office_delhi.json";
+  type F = { t: string; out: number; air: number; felt: number; lo: number; hi: number; ppl: number; co2: number; fan: number; target: number | null; kw: number; ac: number; mode: string; flush: boolean; inBand: boolean; co2ok: boolean };
+  const S = room.setu.frames as F[], N = room.normal.frames as F[];
+  document.querySelectorAll<HTMLElement>("[data-console]").forEach((root) => {
+    const chart = root.querySelector<SVGSVGElement>("[data-chart]")!;
+    const power = root.querySelector<SVGSVGElement>("[data-power]")!;
+    const scrub = root.querySelector<HTMLInputElement>("[data-scrub]")!;
+    const timeEl = root.querySelector<HTMLElement>("[data-time]")!;
+    const decision = root.querySelector<HTMLElement>("[data-decision]")!;
+    const decBox = decision.parentElement!;
+    const play = root.querySelector<HTMLButtonElement>("[data-play]")!;
+    const r = (k: string) => root.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+    let view: "setu" | "normal" = "setu";
+    let idx = Number(scrub.value);
+    const A = 24, B = 88, W = 640, H = 230, PL = 32, PR = 8, PT = 8, PB = 22, T0 = 20, T1 = 36;
+    const x = (i: number) => PL + ((i - A) / (B - A)) * (W - PL - PR);
+    const y = (t: number) => PT + (1 - (t - T0) / (T1 - T0)) * (H - PT - PB);
+    const path = (arr: F[], key: keyof F) => arr.slice(A, B + 1).map((f, k) => `${k ? "L" : "M"}${x(A + k).toFixed(1)} ${y(f[key] as number).toFixed(1)}`).join(" ");
+    const band = S.slice(A, B + 1);
+    const bandPath = band.map((f, k) => `${k ? "L" : "M"}${x(A + k).toFixed(1)} ${y(f.hi).toFixed(1)}`).join(" ") + " " +
+      band.slice().reverse().map((f, k) => `L${x(B - k).toFixed(1)} ${y(f.lo).toFixed(1)}`).join(" ") + " Z";
+    const occ = S.map((f, i) => (f.ppl > 0 ? i : -1)).filter((i) => i >= A && i <= B);
+    const grid = [20, 24, 28, 32, 36].map((t) => `<line x1="${PL}" x2="${W - PR}" y1="${y(t)}" y2="${y(t)}" stroke="rgb(var(--ink) / 0.08)"/><text x="${PL - 6}" y="${y(t) + 4}" text-anchor="end" class="ax">${t}</text>`).join("");
+    const hours = [6, 9, 12, 15, 18, 21].map((h) => { const i = h * 4 - 1; return `<text x="${x(i)}" y="${H - 4}" text-anchor="middle" class="ax">${String(h).padStart(2, "0")}:00</text>`; }).join("");
+    chart.innerHTML = `
+      <style>.ax{font:12px "Inter Variable",sans-serif;fill:rgb(var(--ink) / 0.55)}</style>
+      ${grid}${hours}
+      <rect x="${x(occ[0])}" y="${PT}" width="${x(occ[occ.length - 1]) - x(occ[0])}" height="${H - PT - PB}" fill="rgb(var(--ink) / 0.025)"/>
+      <path d="${bandPath}" fill="rgb(var(--leaf) / 0.14)"/>
+      <path d="${path(S, "out")}" fill="none" stroke="rgb(var(--sun))" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <path d="${path(N, "air")}" fill="none" stroke="rgb(var(--ink) / 0.45)" stroke-width="2"/>
+      <path d="${path(S, "air")}" fill="none" stroke="rgb(var(--leaf))" stroke-width="2.5"/>
+      <line data-cur y1="${PT}" y2="${H - PB}" stroke="rgb(var(--ink))" stroke-width="1"/>
+      <circle data-cs r="4" fill="rgb(var(--leaf))"/><circle data-cn r="4" fill="rgb(var(--ink) / 0.55)"/>`;
+    const PH = 70, maxKw = Math.max(...S.map((f) => f.kw), ...N.map((f) => f.kw));
+    const bw = (W - PL - PR) / (B - A + 1);
+    power.innerHTML = S.slice(A, B + 1).map((f, k) => {
+      const n = N[A + k];
+      const hn = (n.kw / maxKw) * (PH - 6), hs = (f.kw / maxKw) * (PH - 6);
+      return `<rect x="${(PL + k * bw).toFixed(1)}" y="${PH - hn}" width="${(bw * 0.45).toFixed(1)}" height="${hn}" fill="rgb(var(--ink) / 0.3)"/><rect x="${(PL + k * bw + bw * 0.45).toFixed(1)}" y="${PH - hs}" width="${(bw * 0.45).toFixed(1)}" height="${hs}" fill="rgb(var(--leaf))"/>`;
+    }).join("") + `<line data-pcur y1="0" y2="${PH}" stroke="rgb(var(--ink))" stroke-width="1"/>`;
+    const cur = chart.querySelector<SVGLineElement>("[data-cur]")!, pcur = power.querySelector<SVGLineElement>("[data-pcur]")!;
+    const cs = chart.querySelector<SVGCircleElement>("[data-cs]")!, cn = chart.querySelector<SVGCircleElement>("[data-cn]")!;
+
+    const sumKwh = (arr: F[]) => arr.reduce((a, f) => a + f.kw, 0) / 4;
+    const comf = (arr: F[]) => { const o = arr.filter((f) => f.ppl > 0); return (100 * o.filter((f) => f.inBand && f.co2ok).length) / o.length; };
+    const kS = sumKwh(S), kN = sumKwh(N);
+    root.querySelector<HTMLElement>("[data-kwh]")!.textContent = `${kS.toFixed(0)} kWh vs ${kN.toFixed(0)} (${Math.round((1 - kS / kN) * 100)}% less)`;
+    root.querySelector<HTMLElement>("[data-comf]")!.textContent = `${comf(S).toFixed(0)}% vs ${comf(N).toFixed(0)}%`;
+
+    const deg = (v: number) => `${v.toFixed(1)} °C`;
+    function explain(f: F, i: number) {
+      if (view === "normal") {
+        if (f.mode.startsWith("Scheduled")) return `Thermostat fixed at 24 °C from 09:00 to 19:00, whether the room is full, empty or the day is mild. ${f.co2 > 1000 ? `CO₂ has reached ${f.co2} ppm because fresh air is not managed.` : ""}`;
+        return "Building closed. A few lights and plug loads are left on overnight.";
+      }
+      const prev = S[i - 1];
+      if (f.flush) return "Night flushing: the fresh-air fan is on because outdoor air is at least 2 °C cooler. The AC stays off.";
+      switch (true) {
+        case f.mode.startsWith("Closed"): return prev && prev.ppl > 0 ? "Everyone has left. AC, lights and plug loads are switched off." : "Building closed. Only standby loads are on.";
+        case f.mode.startsWith("Occupancy hold"): return "People just left. SETU holds the settings for a few minutes in case they come back, then sets the room back.";
+        case f.mode.startsWith("Empty"): return `Room empty. The AC is eased to 28 °C and cycles off, so the room can drift up to ${deg(f.target ?? f.hi)}. It recovers when radar sees someone.`;
+      }
+      const parts: string[] = [];
+      if (f.fan > 0 && f.ac < 0.5) parts.push(`Fans at speed ${f.fan} make ${deg(f.air)} feel like ${deg(f.felt)}, inside the comfort band, so the AC stays off.`);
+      else if (f.target != null) parts.push(`AC holding ${Math.min(28, Math.max(24, f.target)).toFixed(1)} °C instead of 24 °C. The comfort band right now is ${f.lo.toFixed(1)} to ${f.hi.toFixed(1)} °C.`);
+      if (f.co2 > 850) parts.push(`More fresh air: CO₂ is ${f.co2} ppm with ${f.ppl} people in the room.`);
+      if (f.price > 8) parts.push("Peak tariff: comfort is carried by fans where possible.");
+      return parts.join(" ") || "Holding the room in its comfort band.";
+    }
+    function render() {
+      const arr = view === "setu" ? S : N;
+      const f = arr[idx];
+      const xi = x(idx);
+      cur.setAttribute("x1", String(xi)); cur.setAttribute("x2", String(xi));
+      const pxi = PL + (idx - A) * bw + bw / 2;
+      pcur.setAttribute("x1", String(pxi)); pcur.setAttribute("x2", String(pxi));
+      cs.setAttribute("cx", String(xi)); cs.setAttribute("cy", String(y(S[idx].air)));
+      cn.setAttribute("cx", String(xi)); cn.setAttribute("cy", String(y(N[idx].air)));
+      timeEl.textContent = f.t;
+      scrub.setAttribute("aria-valuetext", f.t);
+      r("air").textContent = deg(f.air);
+      r("felt").textContent = deg(f.felt);
+      r("co2").textContent = `${f.co2} ppm`;
+      r("ppl").textContent = String(f.ppl);
+      r("fan").textContent = f.fan ? `Speed ${f.fan}` : "Off";
+      r("ac").textContent = f.ac > 0.3 ? `${f.ac.toFixed(1)} kW` : "Off";
+      if (!overrideUntil) decision.textContent = explain(f, idx);
+    }
+    let overrideUntil = 0;
+    root.querySelector("[data-override]")!.addEventListener("click", () => {
+      overrideUntil = Date.now() + 5000;
+      decBox.classList.add("override");
+      decision.textContent = "Override from a person in the room: AC to 25 °C for the next hour. A person's choice always wins, and the vote teaches the room for tomorrow.";
+      setTimeout(() => { overrideUntil = 0; decBox.classList.remove("override"); render(); }, 5000);
+    });
+    root.querySelectorAll<HTMLButtonElement>("[data-view]").forEach((b) => b.addEventListener("click", () => {
+      view = b.dataset.view as "setu" | "normal";
+      root.querySelectorAll("[data-view]").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      render();
+    }));
+    scrub.addEventListener("input", () => { idx = Number(scrub.value); render(); });
+    const fromPointer = (e: PointerEvent) => {
+      const rect = chart.getBoundingClientRect();
+      const px = ((e.clientX - rect.left) / rect.width) * W;
+      idx = Math.round(A + ((px - PL) / (W - PL - PR)) * (B - A));
+      idx = Math.max(A, Math.min(B, idx));
+      scrub.value = String(idx); render();
+    };
+    chart.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.buttons) fromPointer(e); });
+    chart.addEventListener("pointerdown", fromPointer);
+    let timer = 0;
+    play.addEventListener("click", () => {
+      if (timer) { clearInterval(timer); timer = 0; play.textContent = "Play"; return; }
+      play.textContent = "Pause";
+      timer = window.setInterval(() => {
+        idx = idx >= B ? A : idx + 1; scrub.value = String(idx); render();
+      }, 350);
+    });
+    render();
+    root.setAttribute("data-ready", "");
+  });
+</script>
