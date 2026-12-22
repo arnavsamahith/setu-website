@@ -1,0 +1,244 @@
+{
+  "reference": {
+    "building": "Office, New Delhi, 5,000 m2, 40 rooms",
+    "weather": "ISHRAE typical year, 15-minute steps",
+    "bee_benchmark_kwh_m2": 179
+  },
+  "energy": {
+    "kwh_saving_pct": 23.1,
+    "kwh_saving_range_pct_p10_p90": [
+      22.3,
+      26.2
+    ],
+    "kwh_base": 839844,
+    "kwh_setu": 646042,
+    "kwh_saved": 193802,
+    "epi_base": 168.0,
+    "epi_setu": 129.2,
+    "epi_vs_bee_pct": -27.8,
+    "peak_window_kw_base": 106.2,
+    "peak_window_kw_setu": 82.8,
+    "max_kw_base": 505,
+    "max_kw_setu": 451
+  },
+  "money": {
+    "bill_base_rs": 7953162,
+    "bill_setu_rs": 6220807,
+    "bill_saved_rs": 1732355,
+    "bill_cut_pct": 21.8,
+    "kit_rs_per_m2": 180,
+    "full_kit_rs_per_m2": 400,
+    "software_rs_per_m2_yr": 36,
+    "payback_months_base_kit": 7.0,
+    "payback_months_full_kit": 15.5,
+    "faults_rs_recovered_yr": 41470
+  },
+  "comfort": {
+    "imac_band": "IMAC mixed-mode 90% acceptability band, neutral +-3.5 C (Manu et al. 2016)",
+    "in_band_pct_base": 98.4,
+    "in_band_pct_setu": 99.6,
+    "co2_safe_pct_base": 40.1,
+    "co2_safe_pct_setu": 99.4,
+    "heat_safe_pct_setu": 99.9,
+    "votes_ok_pct_base": 97.2,
+    "votes_ok_pct_setu": 97.9,
+    "kpi0_base": 0.3,
+    "kpi0_setu": 1.12,
+    "kpi0_gain_x": 3.7,
+    "kpi0_thermal_only_gain_pct": 32
+  },
+  "faults": {
+    "work_orders": 5,
+    "detection_days_max": 3,
+    "rs_per_month_flagged": 7512
+  },
+  "grid": {
+    "event_window": "17:00-19:00",
+    "event_days": 10,
+    "event_kw_below_normal_building": 74,
+    "event_kw_extra_from_event": 12,
+    "event_in_band_pct": 95.2,
+    "twin_flex_estimate_kw": 37,
+    "fleet100_firm_mw_p10": 1.27,
+    "fleet100_typical_mw_p50": 1.39,
+    "fleet100_gwh_p50": 11.4,
+    "fleet100_rs_crore_p50": 10.4,
+    "fleet100_tco2_p50": 7666
+  },
+  "climate": {
+    "tco2_saved_yr": 131,
+    "emission_factor": 0.675,
+    "emission_factor_source": "CEA CO2 Baseline Database v22.0 (Aug 2026), FY2025-26",
+    "water_kl_saved_yr": 485,
+    "water_l_per_kwh": 2.5
+  },
+  "proof": {
+    "verified_saving_pct": 22.8,
+    "uncertainty_pct_of_saving_95": 10,
+    "baseline_cvrmse_pct": 18.1,
+    "twin_24h_rmse_c": 0.14,
+    "twin_untuned_rmse_c": 0.49
+  },
+  "all_buildings": [
+    {
+      "type": "office",
+      "city": "delhi",
+      "kwh_saving_pct": 23.1,
+      "bill_cut_pct": 21.8,
+      "in_band_pct_base": 98.4,
+      "in_band_pct_setu": 99.6,
+      "payback_months_base_kit": 7.0,
+      "tco2_saved_yr": 130.8
+    },
+    {
+      "type": "office",
+      "city": "mumbai",
+      "kwh_saving_pct": 22.9,
+      "bill_cut_pct": 23.2,
+      "in_band_pct_base": 99.8,
+      "in_band_pct_setu": 99.7,
+      "payback_months_base_kit": 5.6,
+      "tco2_saved_yr": 134.5
+    },
+    {
+      "type": "office",
+      "city": "ahmedabad",
+      "kwh_saving_pct": 23.5,
+      "bill_cut_pct": 23.1,
+      "in_band_pct_base": 99.4,
+      "in_band_pct_setu": 99.7,
+      "payback_months_base_kit": 6.5,
+      "tco2_saved_yr": 148.7
+    },
+    {
+      "type": "office",
+      "city": "bengaluru",
+      "kwh_saving_pct": 23.8,
+      "bill_cut_pct": 23.3,
+      "in_band_pct_base": 99.9,
+      "in_band_pct_setu": 99.7,
+      "payback_months_base_kit": 6.9,
+      "tco2_saved_yr": 131.8
+    },
+    {
+      "type": "bank",
+      "city": "delhi",
+      "kwh_saving_pct": 23.5,
+      "bill_cut_pct": 20.0,
+      "in_band_pct_base": 79.4,
+      "in_band_pct_setu": 99.6,
+      "payback_months_base_kit": 8.6,
+      "tco2_saved_yr": 12.6
+    },
+    {
+      "type": "bank",
+      "city": "mumbai",
+      "kwh_saving_pct": 23.8,
+      "bill_cut_pct": 20.4,
+      "in_band_pct_base": 100.0,
+      "in_band_pct_setu": 99.6,
+      "payback_months_base_kit": 7.4,
+      "tco2_saved_yr": 13.2
+    },
+    {
+      "type": "bank",
+      "city": "ahmedabad",
+      "kwh_saving_pct": 23.7,
+      "bill_cut_pct": 20.2,
+      "in_band_pct_base": 80.0,
+      "in_band_pct_setu": 99.6,
+      "payback_months_base_kit": 8.6,
+      "tco2_saved_yr": 14.1
+    },
+    {
+      "type": "bank",
+      "city": "bengaluru",
+      "kwh_saving_pct": 24.3,
+      "bill_cut_pct": 20.0,
+      "in_band_pct_base": 100.0,
+      "in_band_pct_setu": 99.6,
+      "payback_months_base_kit": 9.3,
+      "tco2_saved_yr": 12.8
+    },
+    {
+      "type": "hostel",
+      "city": "delhi",
+      "kwh_saving_pct": 25.3,
+      "bill_cut_pct": 23.6,
+      "in_band_pct_base": 48.4,
+      "in_band_pct_setu": 61.6,
+      "payback_months_base_kit": 8.1,
+      "tco2_saved_yr": 54.9
+    },
+    {
+      "type": "hostel",
+      "city": "mumbai",
+      "kwh_saving_pct": 29.4,
+      "bill_cut_pct": 27.9,
+      "in_band_pct_base": 41.7,
+      "in_band_pct_setu": 50.5,
+      "payback_months_base_kit": 5.1,
+      "tco2_saved_yr": 75.0
+    },
+    {
+      "type": "hostel",
+      "city": "ahmedabad",
+      "kwh_saving_pct": 28.4,
+      "bill_cut_pct": 26.6,
+      "in_band_pct_base": 37.8,
+      "in_band_pct_setu": 51.1,
+      "payback_months_base_kit": 6.9,
+      "tco2_saved_yr": 70.4
+    },
+    {
+      "type": "hostel",
+      "city": "bengaluru",
+      "kwh_saving_pct": 28.4,
+      "bill_cut_pct": 26.7,
+      "in_band_pct_base": 50.1,
+      "in_band_pct_setu": 71.7,
+      "payback_months_base_kit": 7.6,
+      "tco2_saved_yr": 60.2
+    },
+    {
+      "type": "school",
+      "city": "delhi",
+      "kwh_saving_pct": 19.9,
+      "bill_cut_pct": 18.6,
+      "in_band_pct_base": 39.9,
+      "in_band_pct_setu": 40.9,
+      "payback_months_base_kit": 55.7,
+      "tco2_saved_yr": 3.6
+    },
+    {
+      "type": "school",
+      "city": "mumbai",
+      "kwh_saving_pct": 18.2,
+      "bill_cut_pct": 17.7,
+      "in_band_pct_base": 18.4,
+      "in_band_pct_setu": 20.5,
+      "payback_months_base_kit": 48.1,
+      "tco2_saved_yr": 3.6
+    },
+    {
+      "type": "school",
+      "city": "ahmedabad",
+      "kwh_saving_pct": 20.4,
+      "bill_cut_pct": 19.2,
+      "in_band_pct_base": 26.8,
+      "in_band_pct_setu": 28.9,
+      "payback_months_base_kit": 57.1,
+      "tco2_saved_yr": 3.9
+    },
+    {
+      "type": "school",
+      "city": "bengaluru",
+      "kwh_saving_pct": 26.1,
+      "bill_cut_pct": 24.3,
+      "in_band_pct_base": 46.7,
+      "in_band_pct_setu": 51.6,
+      "payback_months_base_kit": 37.4,
+      "tco2_saved_yr": 5.1
+    }
+  ]
+}

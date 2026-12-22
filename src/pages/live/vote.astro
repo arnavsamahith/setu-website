@@ -1,0 +1,64 @@
+---
+import "../../styles/global.css";
+import Logo from "../../components/Logo.astro";
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vote on the room | SETU Live</title>
+  <meta name="description" content="Tell SETU how the demo room feels. Your vote reaches the room in a second or two." />
+  <meta name="theme-color" content="#f7f5f0" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <main class="vote wrap">
+    <a href="/live" class="home" aria-label="SETU Live"><Logo /></a>
+    <h1>How does the room feel?</h1>
+    <p class="lead">Session <strong class="num" data-code>----</strong>. Your vote goes to the demo room on the screen.</p>
+    <div class="buttons">
+      <button class="btn btn-quiet" data-v="hot">Too warm</button>
+      <button class="btn btn-quiet" data-v="ok">Just right</button>
+      <button class="btn btn-quiet" data-v="cold">Too cold</button>
+    </div>
+    <p class="small" data-state>Connecting</p>
+    <p class="cap">SETU pools votes for each room. With 10 or more, it moves the room's target by 0.25 °C a day, never outside the IMAC comfort band and never below a 24 °C AC set point.</p>
+    <form class="code" data-codeform hidden>
+      <label class="field">Session code from the screen<input class="input" name="s" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required /></label>
+      <button class="btn btn-primary btn-sm">Join</button>
+    </form>
+  </main>
+  <script>
+    import mqtt from "mqtt";
+    const q = new URLSearchParams(location.search), code = q.get("s") || "";
+    const $ = (s: string) => document.querySelector(s) as HTMLElement;
+    const state = $("[data-state]");
+    if (!/^\d{4}$/.test(code)) {
+      ($("[data-codeform]") as HTMLFormElement).hidden = false;
+      document.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => (b.disabled = true));
+      state.textContent = "Enter the 4-digit session code shown on the demo screen.";
+    } else {
+      $("[data-code]").textContent = code;
+      const c = mqtt.connect("wss://broker.hivemq.com:8884/mqtt", { clientId: "setu-vote-" + Math.random().toString(16).slice(2, 10), connectTimeout: 8000 });
+      c.on("connect", () => (state.textContent = "Connected. Tap how you feel."));
+      c.on("error", () => (state.textContent = "Could not reach the message server. Try again in a moment."));
+      let last = 0;
+      document.querySelectorAll<HTMLButtonElement>("[data-v]").forEach((b) => b.addEventListener("click", () => {
+        if (Date.now() - last < 1500) { state.textContent = "One vote at a time, please."; return; }
+        last = Date.now();
+        if (!c.connected) { state.textContent = "Still connecting. Try again in a second."; return; }
+        c.publish(`setu/live/${code}/vote`, JSON.stringify({ v: b.dataset.v, t: Date.now() }));
+        state.textContent = `Sent: ${b.textContent}. Look at the screen.`;
+      }));
+    }
+  </script>
+</body>
+</html>
+<style>
+  .vote { max-width: 480px; padding-top: var(--s6); padding-bottom: var(--s8); display: grid; gap: var(--s5); }
+  .home { text-decoration: none; }
+  .buttons { display: grid; gap: var(--s3); }
+  .buttons .btn { justify-content: center; padding: var(--s4); font-size: var(--t-lead); }
+  .code { display: flex; gap: var(--s3); align-items: end; }
+</style>

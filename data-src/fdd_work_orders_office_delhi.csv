@@ -1,6 +1,6 @@
 zone,day_raised,efficiency_loss_pct,excess_kwh_day,rs_per_month,action,repaired_day,fault_day,fault_efficiency_left_pct,detection_days
 11,30,29.0,1.34,314.0,Clean condenser/filter; check refrigerant charge,45,28,73.9,2
 14,122,15.8,6.67,1560.0,Clean condenser/filter; check refrigerant charge,127,119,85.0,3
-23,172,27.0,8.66,2026.0,Clean condenser/filter; check refrigerant charge,177,170,74.8,2
+23,172,27.0,8.66,2027.0,Clean condenser/filter; check refrigerant charge,177,170,74.8,2
 24,209,19.8,12.26,2868.0,Clean condenser/filter; check refrigerant charge,224,206,82.8,3
-38,323,25.5,3.11,729.0,Clean condenser/filter; check refrigerant charge,328,320,77.8,3
+38,323,25.5,3.18,743.0,Clean condenser/filter; check refrigerant charge,328,320,77.8,3

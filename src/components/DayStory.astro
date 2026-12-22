@@ -1,14 +1,18 @@
 ---
 import Landscape from "./Landscape.astro";
+import N from "../data/numbers.json";
+import orders from "../data/fdd_work_orders_office_delhi.json";
+const wo = (orders as any[]).reduce((a, b) => (b.rs_per_month > a.rs_per_month ? b : a));
+const g = (N as any).grid;
 const steps = [
   { h: 5.0, t: "05:00", title: "Night flushing", body: "Fans pull cool night air through the office before anyone arrives, so the ACs start the day with less work. It only runs when outdoors is at least 2 °C cooler." },
   { h: 8.34, t: "08:20", title: "Cooling starts late, on purpose", body: "The building model knows how fast each room cools. Today 40 minutes is enough, so the ACs start at 08:20 instead of 07:30." },
   { h: 10.0, t: "10:00", title: "Pumps and heaters run on sunshine", body: "The hostel tank fills and water heaters warm up during solar hours, when power is cheaper and cleaner." },
   { h: 11.5, t: "11:00", title: "Fans first, then the AC", body: "Each room gets a comfort band from India's adaptive comfort standard. SETU raises fan speed before it lowers the AC, and never sets an AC below 24 °C." },
   { h: 13.6, t: "13:30", title: "An empty room stops costing money", body: "Radar presence, not cameras, sees the meeting room is empty. Lights go off and the room may drift 2 °C until someone walks in." },
-  { h: 15.3, t: "15:10", title: "A fault becomes a work order", body: "Outdoor unit 2 is drawing 18% more power for the same cooling. The facility manager gets a WhatsApp work order: clean the condenser, worth ₹4,100 a month." },
-  { h: 16.5, t: "16:30", title: "The grid asks for help", body: "The utility signals an evening event. SETU checks every room and offers 32 kW for two hours without leaving the comfort band." },
-  { h: 17.6, t: "17:00 to 19:00", title: "Peak hours, nobody notices", body: "ACs take turns, fans carry comfort and pumps wait. The building draws 73 kW less than a normal building in the same hours." },
+  { h: 15.3, t: "15:10", title: "A fault becomes a work order", body: `Open office ${wo.zone + 1}'s AC is drawing ${Math.round(wo.efficiency_loss_pct)}% more power for the same cooling. The facility manager gets a work order on their phone: clean the condenser and check the charge, worth ₹${Math.round(wo.rs_per_month).toLocaleString("en-IN")} a month if left.` },
+  { h: 16.5, t: "16:30", title: "The grid asks for help", body: `The utility signals an evening event. SETU checks every room and offers only the load it can drop for two hours without leaving the comfort band: about ${g.twin_flex_estimate_kw} kW in this office.` },
+  { h: 17.6, t: "17:00 to 19:00", title: "Peak hours, nobody notices", body: `ACs take turns, fans carry comfort and pumps wait. On the hottest days the building draws ${g.event_kw_below_normal_building} kW less than a normal building in the same hours, ${g.event_kw_extra_from_event} kW of it from the event itself.` },
   { h: 19.8, t: "19:30", title: "Everyone has gone home", body: "ACs, lights and plug loads left on after hours are switched off. A normal office still burns power here every night." },
   { h: 22.5, t: "Every Sunday", title: "The owner gets the proof", body: "A weekly report shows units saved, rupees saved and comfortable hours, measured against a weather-adjusted baseline." },
 ];

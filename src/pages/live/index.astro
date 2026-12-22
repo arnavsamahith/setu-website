@@ -1,0 +1,360 @@
+---
+import "../../styles/global.css";
+import Logo from "../../components/Logo.astro";
+const title = "SETU Live | a working building you can run";
+const description = "Run SETU on a simulated 40-room office in New Delhi with real weather: facility manager, owner, occupant and grid views, a lab for four building types and four cities, and a live sensor node.";
+const views = [
+  { id: "fm", label: "Facility manager", sub: "Floor, rooms, work orders" },
+  { id: "owner", label: "Owner", sub: "Bill, payback, proof" },
+  { id: "occupant", label: "Occupant", sub: "Comfort votes from a phone" },
+  { id: "grid", label: "Grid desk", sub: "Send a DISCOM event" },
+  { id: "lab", label: "Lab", sub: "4 building types, 4 cities" },
+  { id: "today", label: "Today in your city", sub: "Live forecast and PM2.5" },
+  { id: "device", label: "Live device", sub: "ESP32 node over MQTT" },
+];
+---
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content="/og.png" />
+  <meta name="theme-color" content="#f7f5f0" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body class="live">
+  <header class="topbar">
+    <a href="/" class="home" aria-label="SETU website"><Logo /></a>
+    <div class="bname">
+      <strong>Reference office, New Delhi</strong>
+      <span class="cap">5,000 m², 40 rooms. Simulated building, real ISHRAE weather. Every number comes from the SETU model.</span>
+    </div>
+    <div class="topactions">
+      <button class="btn btn-quiet btn-sm" data-tour-start>Guided tour</button>
+      <button class="btn btn-quiet btn-sm" data-reset>Reset demo</button>
+      <a class="textlink small" href="/">Back to website</a>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="side" aria-label="Views">
+      <ul>
+        {views.map((v) => (
+          <li><button data-view={v.id} aria-pressed="false"><span>{v.label}</span><span class="cap">{v.sub}</span></button></li>
+        ))}
+      </ul>
+      <p class="cap sidenote">Planned, not in this demo: full model predictive control (12 to 24 hours ahead).</p>
+    </nav>
+
+    <main class="stage" id="main">
+      <section class="clock panel" data-clock aria-label="Simulation clock">
+        <div class="seg" role="group" aria-label="Day">
+          <button data-day="spring" aria-pressed="true">Spring day</button>
+          <button data-day="event" aria-pressed="false">Hottest day, grid event</button>
+        </div>
+        <div class="seg" role="group" aria-label="Operation">
+          <button data-mode="normal" aria-pressed="false">Without SETU</button>
+          <button data-mode="setu" aria-pressed="true">With SETU</button>
+        </div>
+        <button class="btn btn-quiet btn-sm" data-play aria-pressed="false">Play</button>
+        <label class="scrub"><span class="sr-only">Time of day</span><input type="range" min="0" max="95" value="60" data-step /></label>
+        <div class="now num"><strong data-time>15:00</strong> <span class="cap" data-daylabel></span><span class="cap" data-outdoor></span></div>
+      </section>
+
+      <!-- Facility manager -->
+      <section class="view" data-panel="fm" hidden>
+        <div class="kpis" data-fm-kpis></div>
+        <div class="fm-grid">
+          <div class="panel pad">
+            <div class="row-between"><h3>All 40 rooms</h3><span class="cap" data-fm-legend></span></div>
+            <div class="floor" data-floor role="list"></div>
+            <div class="legend cap">
+              <span><i class="sw ok"></i>Occupied, comfortable</span>
+              <span><i class="sw warm"></i>Warmer than band</span>
+              <span><i class="sw cold"></i>Cooler than band</span>
+              <span><i class="sw empty"></i>Empty</span>
+              <span><i class="sw co2"></i>CO2 over 1,000 ppm</span>
+            </div>
+          </div>
+          <div class="panel pad room" data-room-detail></div>
+        </div>
+        <div class="panel pad">
+          <div class="row-between"><h3>Work orders this year (fault finder)</h3><span class="cap">AC power compared with what a clean unit should draw. 6% extra for 3 days raises an order.</span></div>
+          <div class="table-wrap"><table class="data" data-wo></table></div>
+        </div>
+      </section>
+
+      <!-- Owner -->
+      <section class="view" data-panel="owner" hidden>
+        <div class="kpis" data-owner-kpis></div>
+        <div class="two">
+          <div class="panel pad">
+            <h3>Energy charges by month</h3>
+            <p class="cap">Grey: the same building without SETU. Green: with SETU. Same weather, people and faults.</p>
+            <div data-bills class="chart"></div>
+          </div>
+          <div class="panel pad">
+            <h3>When the kit pays for itself</h3>
+            <p class="cap">Savings counted month by month, minus the yearly software fee.</p>
+            <div class="seg" role="group" aria-label="Kit price" data-kit>
+              <button data-kitprice="180" aria-pressed="true">Kit ₹180/m²</button>
+              <button data-kitprice="400" aria-pressed="false">Full kit ₹400/m²</button>
+            </div>
+            <div data-payback class="chart"></div>
+          </div>
+        </div>
+        <div class="panel pad">
+          <h3>How the saving is proved</h3>
+          <p class="body" data-proof></p>
+          <div class="actions"><button class="btn btn-quiet btn-sm" data-csv>Download the monthly report (CSV)</button><a class="textlink small" href="/proof">Method and limits</a></div>
+        </div>
+      </section>
+
+      <!-- Occupant -->
+      <section class="view" data-panel="occupant" hidden>
+        <div class="two">
+          <div class="phone panel" data-phone>
+            <div class="phone-top cap"><span data-phone-room>Open office 3</span><span data-phone-time></span></div>
+            <div class="phone-temp num" data-phone-temp>26.5 °C</div>
+            <p class="small" data-phone-status></p>
+            <div class="phone-band" data-phone-band></div>
+            <p class="cap" data-phone-air></p>
+            <h4>How does it feel right now?</h4>
+            <div class="votes">
+              <button class="btn btn-quiet" data-vote="hot">Too warm</button>
+              <button class="btn btn-quiet" data-vote="ok">Just right</button>
+              <button class="btn btn-quiet" data-vote="cold">Too cold</button>
+            </div>
+            <p class="cap" data-vote-ack></p>
+          </div>
+          <div class="panel pad">
+            <h3>Vote from your own phone</h3>
+            <p class="body">Scan the code. Your vote reaches this room over MQTT within a second or two. Votes are pooled for the room; with 10 or more, SETU moves the room's target by 0.25 °C a day (at most 1 °C warmer or 0.5 °C cooler), always inside the IMAC band.</p>
+            <div class="qr-row">
+              <canvas data-qr width="176" height="176" aria-label="QR code to the vote page"></canvas>
+              <div>
+                <p class="small">Session code <strong class="num" data-code></strong></p>
+                <p class="cap"><a data-votelink href="/live/vote">Open the vote page</a></p>
+                <p class="cap" data-mqtt-state>Connecting to the message server</p>
+              </div>
+            </div>
+            <div class="tally num" data-tally></div>
+            <p class="small" data-vote-rule></p>
+            <ol class="feed cap" data-feed></ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grid desk -->
+      <section class="view" data-panel="grid" hidden>
+        <div class="kpis" data-grid-kpis></div>
+        <div class="panel pad">
+          <div class="row-between">
+            <h3>Building load on the hottest weekday</h3>
+            <button class="btn btn-primary btn-sm" data-send-event>Send grid event, 17:00 to 19:00</button>
+          </div>
+          <p class="cap" data-grid-note>Press the button to play the DISCOM. SETU rests a quarter of the AC rooms in each 15-minute slot, in rotation, and stops if a room leaves its comfort band.</p>
+          <div data-gridchart class="chart"></div>
+          <div class="rest" data-rest></div>
+        </div>
+        <div class="two">
+          <div class="panel pad">
+            <h3>The event message SETU receives</h3>
+            <p class="cap">OpenADR 2.0b event, the standard used in the automated demand-response pilot in Delhi. Shown after you send an event.</p>
+            <pre class="payload" data-payload>No event sent yet.</pre>
+          </div>
+          <div class="panel pad">
+            <h3>100 SETU buildings on one network</h3>
+            <div data-fleet></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lab -->
+      <section class="view" data-panel="lab" hidden>
+        <div class="panel pad">
+          <h3>Pick a building and a city</h3>
+          <p class="cap">Each result is a full year of the SETU model at 15-minute steps on that city's weather, compared with the same building run the normal way.</p>
+          <div class="lab-controls">
+            <div class="seg" role="group" aria-label="Building type" data-lab-type>
+              <button data-type="office" aria-pressed="true">Office</button>
+              <button data-type="bank" aria-pressed="false">Bank branch</button>
+              <button data-type="hostel" aria-pressed="false">Hostel</button>
+              <button data-type="school" aria-pressed="false">School (fans only)</button>
+            </div>
+            <div class="seg" role="group" aria-label="City" data-lab-city>
+              <button data-city="delhi" aria-pressed="true">New Delhi</button>
+              <button data-city="mumbai" aria-pressed="false">Mumbai</button>
+              <button data-city="ahmedabad" aria-pressed="false">Ahmedabad</button>
+              <button data-city="bengaluru" aria-pressed="false">Bengaluru</button>
+            </div>
+            <label class="field">Your floor area (m²)<input class="input" type="number" min="100" max="200000" step="50" data-lab-area /></label>
+          </div>
+        </div>
+        <div class="kpis" data-lab-kpis></div>
+        <div class="panel pad"><div class="table-wrap"><table class="data" data-lab-table></table></div><p class="cap" data-lab-note></p></div>
+      </section>
+
+      <!-- Today -->
+      <section class="view" data-panel="today" hidden>
+        <div class="panel pad">
+          <h3>What SETU would do today</h3>
+          <p class="cap">Live weather forecast and outdoor PM2.5 from Open-Meteo (air quality from the Copernicus CAMS model), run through SETU's own rules.</p>
+          <form class="today-form" data-today-form>
+            <label class="field">City<input class="input" name="city" value="New Delhi" autocomplete="off" /></label>
+            <button class="btn btn-primary btn-sm" type="submit">Check today</button>
+          </form>
+        </div>
+        <div data-today-out></div>
+      </section>
+
+      <!-- Device -->
+      <section class="view" data-panel="device" hidden>
+        <div class="two">
+          <div class="panel pad">
+            <div class="row-between"><h3>Zone node, Demo cabin</h3><span class="status status-next" data-dev-src>Waiting</span></div>
+            <p class="cap">Readings from the ESP32 node on topic <code data-topic></code>. If no board is sending, this page runs a virtual board you can move by hand.</p>
+            <div class="readings num" data-readings></div>
+            <div class="virtual" data-virtual hidden>
+              <label class="field">Room temperature <span data-v-t-l></span><input type="range" min="20" max="36" step="0.1" value="29" data-v-t /></label>
+              <label class="field">CO2 (ppm) <span data-v-co2-l></span><input type="range" min="420" max="2000" step="10" value="700" data-v-co2 /></label>
+              <label class="field">AC current (A) <span data-v-a-l></span><input type="range" min="0" max="12" step="0.1" value="5.2" data-v-a /></label>
+              <label class="check small"><input type="checkbox" checked data-v-motion /> Someone is in the room</label>
+            </div>
+          </div>
+          <div class="panel pad">
+            <h3>What SETU sends back</h3>
+            <p class="cap">Room rules in the browser: presence with a hold time, IMAC band, fan first, 24 to 28 °C set points, fresh air above 1,000 ppm, fault check on the AC current.</p>
+            <div class="command" data-command></div>
+            <ol class="feed cap" data-dev-log></ol>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="tour panel" data-tour hidden role="dialog" aria-label="Guided tour">
+    <p class="cap" data-tour-count></p>
+    <h4 data-tour-title></h4>
+    <p class="small" data-tour-text></p>
+    <div class="actions">
+      <button class="btn btn-quiet btn-sm" data-tour-prev>Back</button>
+      <button class="btn btn-primary btn-sm" data-tour-next>Next</button>
+      <button class="textlink small linkbtn" data-tour-close>Explore freely</button>
+    </div>
+  </div>
+
+  <script>
+    import "../../scripts/live/main.ts";
+  </script>
+</body>
+</html>
+
+<style is:global>
+  body.live { min-height: 100vh; }
+  .live [hidden] { display: none !important; }
+  .live .view > *, .live .two > *, .live .fm-grid > *, .live .stage > * { min-width: 0; }
+  .live .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: var(--s5); padding: var(--s3) var(--s5); background: rgb(var(--paper) / 0.97); border-bottom: 1px solid var(--line); }
+  .live .topbar .home { text-decoration: none; }
+  .live .bname { display: grid; gap: 0; min-width: 0; }
+  .live .bname strong { font-size: var(--t-small); font-weight: 600; }
+  .live .topactions { margin-left: auto; display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap; }
+  .live .shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: calc(100vh - 64px); }
+  .live .side { border-right: 1px solid var(--line); padding: var(--s4) var(--s3); position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow: auto; }
+  .live .side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+  .live .side button { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 0; padding: var(--s2) var(--s3); border-radius: var(--r-md); cursor: pointer; font-size: var(--t-small); font-weight: 500; color: var(--text-2); transition: background-color 160ms var(--ease-ui), color 160ms var(--ease-ui); }
+  .live .side button:hover { background: var(--fill); color: var(--text); }
+  .live .side button[aria-pressed="true"] { background: rgb(var(--leaf) / 0.08); color: var(--text); box-shadow: inset 0 0 0 1px rgb(var(--leaf) / 0.25); }
+  .live .side button:focus-visible { outline: 2px solid rgb(var(--leaf)); }
+  .live .sidenote { margin-top: var(--s5); padding: 0 var(--s3); }
+  .live .stage { padding: var(--s5); display: grid; gap: var(--s5); align-content: start; min-width: 0; }
+  .live .view { display: grid; gap: var(--s5); animation: enter 320ms var(--ease-enter); }
+  .live .view[hidden] { display: none; }
+  @keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .live .view { animation: none; } }
+  .live .pad { padding: var(--s5); }
+  .live .panel h3 { font-size: var(--t-body); font-weight: 600; letter-spacing: 0; }
+  .live .panel h3 + .cap, .live .panel h3 + p { margin-top: var(--s1); }
+  .live .row-between { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); }
+  .live .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s5); }
+  .live .actions { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; margin-top: var(--s4); }
+  .live .clock { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); position: sticky; top: 76px; z-index: 30; background: rgb(var(--paper) / 0.97); }
+  .live .scrub { flex: 1 1 200px; min-width: 160px; }
+  .live .now { display: flex; gap: var(--s3); align-items: baseline; flex-wrap: wrap; }
+  .live .now strong { font-size: var(--t-h3); font-weight: 600; }
+  .live .kpis { display: flex; flex-wrap: wrap; gap: var(--s6); padding: var(--s2) var(--s1); }
+  .live .kpi { display: grid; gap: 0; min-width: 120px; }
+  .live .kpi b { font-size: var(--t-h3); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .live .kpi span { font-size: var(--t-cap); color: var(--text-3); }
+  .live .fm-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s5); }
+  .live .floor { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s1); }
+  .live .tile { all: unset; box-sizing: border-box; cursor: pointer; border-radius: var(--r-sm); padding: var(--s2) var(--s1); min-height: 56px; display: grid; align-content: space-between; font-size: var(--t-cap); line-height: 1.2; border: 1px solid var(--line); background: var(--fill); transition: background-color 200ms var(--ease-ui), border-color 200ms var(--ease-ui); }
+  .live .tile b { font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .live .tile.ok { background: rgb(var(--leaf) / 0.14); border-color: rgb(var(--leaf) / 0.3); }
+  .live .tile.warm { background: rgb(var(--heat) / 0.16); border-color: rgb(var(--heat) / 0.35); }
+  .live .tile.cold { background: rgb(var(--sky) / 0.16); border-color: rgb(var(--sky) / 0.35); }
+  .live .tile.co2 { box-shadow: inset 0 0 0 2px rgb(var(--sun) / 0.85); }
+  .live .tile[aria-pressed="true"] { border-color: rgb(var(--ink) / 0.6); }
+  .live .tile:focus-visible { outline: 2px solid rgb(var(--leaf)); }
+  .live .floor .gap { grid-column: 1 / -1; font-size: var(--t-cap); color: var(--text-3); padding-top: var(--s2); }
+  .live .legend { display: flex; gap: var(--s4); flex-wrap: wrap; margin-top: var(--s3); }
+  .live .sw { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: var(--s1); vertical-align: -1px; border: 1px solid var(--line); }
+  .live .sw.ok { background: rgb(var(--leaf) / 0.3); } .live .sw.warm { background: rgb(var(--heat) / 0.35); } .live .sw.cold { background: rgb(var(--sky) / 0.35); } .live .sw.empty { background: var(--fill-2); } .live .sw.co2 { box-shadow: inset 0 0 0 2px rgb(var(--sun)); }
+  .live .room dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin: var(--s4) 0; font-size: var(--t-small); }
+  .live .room dt { color: var(--text-3); } .live .room dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .live .why { border-top: 1px solid var(--line); padding-top: var(--s3); display: grid; gap: var(--s2); }
+  .live .chart svg { width: 100%; height: auto; }
+  .live .chart text { font-family: inherit; }
+  .live .phone { max-width: 340px; justify-self: center; width: 100%; padding: var(--s5); border-radius: 24px; display: grid; gap: var(--s3); align-content: start; }
+  .live .phone-top { display: flex; justify-content: space-between; }
+  .live .phone-temp { font-size: var(--t-h1); font-weight: 600; letter-spacing: -0.02em; }
+  .live .phone-band { height: 8px; border-radius: 4px; background: var(--fill-2); position: relative; }
+  .live .phone-band i { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: rgb(var(--ink)); }
+  .live .phone-band span { position: absolute; top: 0; bottom: 0; background: rgb(var(--leaf) / 0.35); border-radius: 4px; }
+  .live .votes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); }
+  .live .votes .btn { justify-content: center; padding: var(--s3) var(--s2); font-size: var(--t-small); }
+  .live .qr-row { display: flex; gap: var(--s5); align-items: center; margin: var(--s4) 0; flex-wrap: wrap; }
+  .live .qr-row canvas { border-radius: var(--r-md); border: 1px solid var(--line); background: rgb(var(--white)); }
+  .live .tally { display: flex; gap: var(--s5); font-size: var(--t-small); margin-bottom: var(--s2); }
+  .live .feed { margin: var(--s3) 0 0; padding-left: var(--s5); display: grid; gap: var(--s1); max-height: 200px; overflow: auto; }
+  .live .payload { margin: var(--s3) 0 0; padding: var(--s4); background: var(--fill); border: 1px solid var(--line); border-radius: var(--r-md); font-size: var(--t-cap); line-height: 1.5; overflow: auto; max-height: 280px; white-space: pre; font-family: ui-monospace, Consolas, monospace; }
+  .live .rest { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 2px; margin-top: var(--s4); }
+  .live .rest i { height: 16px; border-radius: 2px; background: rgb(var(--leaf) / 0.25); transition: background-color 240ms var(--ease-ui); }
+  .live .rest i.off { background: rgb(var(--sun) / 0.55); }
+  .live .lab-controls { display: flex; gap: var(--s4); flex-wrap: wrap; align-items: end; margin-top: var(--s4); }
+  .live .lab-controls .field { width: 200px; }
+  .live .today-form { display: flex; gap: var(--s3); align-items: end; margin-top: var(--s4); flex-wrap: wrap; }
+  .live .today-form .field { width: 260px; }
+  .live .decisions { display: grid; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+  .live .decisions li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--line); font-size: var(--t-small); }
+  .live .decisions li:last-child { border-bottom: 0; }
+  .live .readings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin: var(--s4) 0; }
+  .live .virtual { display: grid; gap: var(--s3); }
+  .live .check { display: flex; gap: var(--s2); align-items: center; }
+  .live .command { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin: var(--s4) 0; }
+  .live .linkbtn { background: none; border: 0; cursor: pointer; padding: 0; }
+  .live .tour { position: fixed; right: var(--s5); bottom: var(--s5); width: min(380px, calc(100vw - 32px)); padding: var(--s5); z-index: 60; background: rgb(var(--paper) / 0.98); box-shadow: 0 8px 24px rgb(var(--ink) / 0.12); display: grid; gap: var(--s2); animation: enter 320ms var(--ease-enter); }
+  .live .tour[hidden] { display: none; }
+  .live .hl { outline: 2px solid rgb(var(--sun)); outline-offset: 4px; border-radius: var(--r-md); }
+  @media (max-width: 980px) {
+    .live .shell { grid-template-columns: minmax(0, 1fr); }
+    .live .side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    .live .side ul { display: flex; overflow-x: auto; }
+    .live .side button { width: auto; white-space: nowrap; }
+    .live .side .cap, .live .sidenote { display: none; }
+    .live .two, .live .fm-grid { grid-template-columns: 1fr; }
+    .live .clock { position: static; }
+    .live .bname .cap { display: none; }
+  }
+  @media (max-width: 640px) {
+    .live .floor { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .live .stage { padding: var(--s3); }
+    .live .decisions li { grid-template-columns: 1fr; gap: var(--s1); }
+    .live .readings, .live .command { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .live .topbar { flex-wrap: wrap; }
+  }
+</style>

@@ -2,11 +2,12 @@
 import matrix from "../data/matrix_4x4.json";
 import orders from "../data/fdd_work_orders_office_delhi.json";
 const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
+const fullKit = Math.round((400 * o.floor_m2) / (o.rs_saved_yr - o.saas_rs_yr) * 12);
 const maxDetect = Math.max(...(orders as any[]).map((w) => w.detection_days));
 const stats = [
   { v: `${Math.round(o.EPI_cut_pct)}%`, l: "less electricity in a year" },
-  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: "of occupied hours comfortable" },
-  { v: `${Math.round(o.payback_months)} months`, l: "to pay back the kit" },
+  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: "of occupied hours in the IMAC comfort band" },
+  { v: `${Math.round(o.payback_months)} to ${fullKit} months`, l: "to pay back the kit, base to full" },
   { v: `${maxDetect} days`, l: "to catch an AC fault, not a year" },
 ];
 const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE energy benchmarks", "ASHRAE Guideline 14", "IPMVP savings verification", "OpenADR", "BACnet and Brick"];

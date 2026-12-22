@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 export default defineConfig({
-  site: "https://setu-energy.vercel.app",
+  site: "https://setuintelligence.vercel.app",
   build: { inlineStylesheets: "auto" },
   devToolbar: { enabled: false },
 });

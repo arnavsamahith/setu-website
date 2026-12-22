@@ -55,7 +55,7 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       <div><dt>CO₂ avoided a year</dt><dd class="num" data-o="t"></dd></div>
       <div><dt>Kit price, installed</dt><dd class="num" data-o="capex"></dd></div>
     </dl>
-    <p class="cap">Estimate scaled from our full-year model of this building type in this city, on real weather. Kit at ₹180 per m² plus ₹36 per m² a year. Your assessment uses your own bills.</p>
+    <p class="cap">Estimate scaled from our full-year model of this building type in this city, on real weather. Base kit ₹120 to ₹240 per m² by building type (office ₹180); full kit with fan control, fresh-air fans and central AC gateway ₹400 per m²; software from ₹15 per m² a year. Your assessment uses your own bills.</p>
     <a class="btn btn-primary" href="/contact">Get this for your building</a>
   </div>
 </div>
@@ -113,16 +113,18 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       const s = a / m.floor_m2;
       const billIn = Number(bill.value);
       const rs = billIn > 0 ? billIn * 12 * (m.bill_cut_pct / 100) : m.rs_saved_yr * s;
-      const capex = 180 * a, saas = 36 * a;
+      const kitM2 = m.capex_rs / m.floor_m2, saas = (m.saas_rs_yr / m.floor_m2) * a;
+      const capex = kitM2 * a, capexFull = 400 * a;
       const net = rs - saas;
       o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}%`;
       o("range").textContent = `Likely range ${(m.EPI_cut_pct * p10).toFixed(0)}% to ${(m.EPI_cut_pct * p90).toFixed(0)}%, from our uncertainty study`;
       o("rs").textContent = inr(rs);
-      o("payback").textContent = net > 0 ? (capex / net < 24 ? `${Math.max(1, Math.round((capex / net) * 12))} months` : `${(capex / net).toFixed(1)} years`) : "Not on energy alone";
+      const when = (c: number) => (c / net < 2 ? `${Math.max(1, Math.round((c / net) * 12))} months` : `${(c / net).toFixed(1)} years`);
+      o("payback").textContent = net > 0 ? `${when(capex)} to ${when(capexFull)}` : "Not on energy alone";
       o("band").textContent = `${m.in_band_pct_base.toFixed(0)}% to ${m.in_band_pct_setu.toFixed(0)}%`;
       o("co2").textContent = `${m.co2_safe_pct_base.toFixed(0)}% to ${m.co2_safe_pct_setu.toFixed(0)}%`;
       o("t").textContent = `${(m.tCO2_saved * s).toFixed(0)} tonnes`;
-      o("capex").textContent = inr(capex);
+      o("capex").textContent = `${inr(capex)} to ${inr(capexFull)}`;
       root.querySelector<HTMLElement>("[data-why]")!.textContent = whyText[type];
     }
     root.querySelectorAll<HTMLButtonElement>("[data-type]").forEach((b) => b.addEventListener("click", () => {
