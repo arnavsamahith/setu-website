@@ -7,7 +7,7 @@ import SUMMARY from "../../data/summary.json";
 import FLEET from "../../data/fleet_100_buildings.json";
 import QRCode from "qrcode";
 import mqtt from "mqtt";
-import { getToday } from "../today";
+import { getToday, savingsFor, fmtChecked } from "../today";
 
 type Mode = "normal" | "setu";
 type DayKey = "spring" | "event";
@@ -344,14 +344,16 @@ async function today(city: string) {
   try {
     const t = await getToday(city);
     const depth = t.precool, pmNow = t.pmNow, pmWorkMax = t.pmWorkMax, smog = t.smog;
+    const sv = savingsFor(t.todayMax);
     const items: [string, string][] = [
+      ["Estimated savings today", `₹${sv.rsSaved.toLocaleString("en-IN")} and ${sv.kwhSaved.toLocaleString("en-IN")} kWh saved, ${sv.kgCo2.toLocaleString("en-IN")} kg of CO2 avoided, ${sv.pctLess}% less electricity than normal running. Model estimate for a 5,000 m² office on a working day with today's high of ${f1(t.todayMax)} °C; energy charge only.`],
       ["Comfort band today", `${f1(t.bandLo)} to ${f1(t.bandHi)} °C. Centre ${f1(t.neutral)} °C from the last 30 days' mean of ${f1(t.outdoorMean30)} °C outdoors (IMAC).`],
       ["AC set points", `Never below 24 °C or above 28 °C. Fans first whenever the room is above about 24 °C.`],
       ["Afternoon pre-cool", `Today's forecast high is ${f1(t.todayMax)} °C, so rooms are pre-cooled ${depth === 0 ? "not at all" : `by ${Math.abs(depth)} °C from 16:00 to 17:00`} before the evening peak. Tomorrow's high: ${f1(t.tomorrowMax)} °C.`],
       ["Fresh air", Number.isFinite(pmNow) ? (smog ? `Outdoor PM2.5 is ${Math.round(pmNow)} µg/m³, above the national limit of 60. SETU stops free cooling and night flushing, keeps the minimum fresh air and runs purifiers on recirculation.` : `Outdoor PM2.5 is ${Math.round(pmNow)} µg/m³, under the national limit of 60. Fresh air and free cooling are allowed when CO2 passes 1,000 ppm or the outdoor air is cooler.`) : "No PM2.5 value right now; SETU falls back to CO2 only."],
       ["Working hours outlook", Number.isFinite(pmWorkMax) ? `PM2.5 peaks at ${Math.round(pmWorkMax)} µg/m³ between 09:00 and 19:00 today.` : "No forecast available."],
     ];
-    out.innerHTML = `<div class="panel pad"><h3>${esc(t.place)}</h3><p class="cap">Checked ${t.checked}. Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo.</p>
+    out.innerHTML = `<div class="panel pad"><h3>${esc(t.place)}</h3><p class="cap">Live weather, checked ${fmtChecked(t.checkedAt)}. Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo.</p>
       <ul class="decisions">${items.map(([a, b]) => `<li><strong>${a}</strong><span>${esc(b)}</span></li>`).join("")}</ul></div>`;
   } catch (e) {
     out.innerHTML = `<div class="panel pad"><p class="small">${esc((e as Error).message || "The weather service did not answer.")} Try again, or try another city.</p></div>`;
