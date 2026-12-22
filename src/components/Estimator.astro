@@ -46,6 +46,7 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       <span class="cap">Electricity saved a year</span>
       <strong class="num" data-o="pct"></strong>
       <span class="small muted num" data-o="range"></span>
+      <span class="small muted num" data-o="kit"></span>
     </div>
     <dl class="grid">
       <div><dt>Bill saved a year</dt><dd class="num" data-o="rs"></dd></div>
@@ -119,6 +120,7 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}%`;
       o("range").textContent = `Likely range ${(m.EPI_cut_pct * p10).toFixed(0)}% to ${(m.EPI_cut_pct * p90).toFixed(0)}%, from our uncertainty study`;
       o("rs").textContent = inr(rs);
+      o("kit").textContent = `Saving and bill are with the full kit (₹400 per m²). The base kit alone saves ${m.base_saving_pct.toFixed(1)}%.`;
       const when = (c: number, n: number) => (c / n < 2 ? `${Math.max(1, Math.round((c / n) * 12))} months` : `${(c / n).toFixed(1)} years`);
       const netBase = rs * (m.base_rs_saved_yr / m.rs_saved_yr) - saas;
       o("payback").textContent = net > 0 && netBase > 0 ? `${when(capex, netBase)} to ${when(capexFull, net)}` : "Not on energy alone";

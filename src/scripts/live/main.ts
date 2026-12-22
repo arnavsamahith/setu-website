@@ -335,6 +335,7 @@ function renderLab() {
     line("Rooms energised with nobody in them, hours a year", Math.round(Number(r.waste_h_base) * k).toLocaleString("en-IN"), Math.round(Number(r.waste_h_setu) * k).toLocaleString("en-IN")) +
     "</tbody>";
   const fanOnly = S.labType === "school" || S.labType === "hostel";
+  $("[data-lab-kit]").textContent = `With the full kit (₹400 per m²). The base kit alone saves ${Number(r.base_saving_pct).toFixed(1)}%.`;
   $("[data-lab-note]").textContent = `Model reference: ${Math.round(Number(r.floor_m2)).toLocaleString("en-IN")} m². Your figures scale with floor area. Base kit ₹${Math.round(Number(r.capex_rs) / Number(r.floor_m2))}/m², full kit ₹400/m², software ₹${Math.round(Number(r.saas_rs_yr) / Number(r.floor_m2))}/m² a year.` +
     (fanOnly ? " Fan-only rooms cannot be brought fully into the band by controls alone; the Twin and Retrofit Advisor ranks upgrades such as BLDC fans and cool roofs for these." : "");
 }
