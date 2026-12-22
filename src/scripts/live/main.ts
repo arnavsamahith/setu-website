@@ -7,6 +7,7 @@ import SUMMARY from "../../data/summary.json";
 import FLEET from "../../data/fleet_100_buildings.json";
 import QRCode from "qrcode";
 import mqtt from "mqtt";
+import { getToday } from "../today";
 
 type Mode = "normal" | "setu";
 type DayKey = "spring" | "event";
@@ -341,30 +342,16 @@ async function today(city: string) {
   const out = $("[data-today-out]");
   out.innerHTML = `<div class="panel pad"><div class="skeleton" style="height:16px;width:40%"></div><div class="skeleton" style="height:120px;margin-top:16px"></div></div>`;
   try {
-    const g = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&countryCode=IN&language=en&format=json`)).json();
-    const p = g.results?.[0];
-    if (!p) throw new Error(`Could not find "${city}" in India.`);
-    const [w, aq] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&daily=temperature_2m_max,temperature_2m_mean&hourly=temperature_2m&past_days=30&forecast_days=2&timezone=Asia%2FKolkata`).then((r) => r.json()),
-      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.latitude}&longitude=${p.longitude}&hourly=pm2_5&forecast_days=2&timezone=Asia%2FKolkata`).then((r) => r.json()),
-    ]);
-    const means: number[] = w.daily.temperature_2m_mean, maxes: number[] = w.daily.temperature_2m_max;
-    const past = means.slice(0, 30).filter((v) => v != null), rm = past.reduce((a, b) => a + b, 0) / past.length;
-    const n = RULES.imacSlope * rm + RULES.imacIntercept, todayMax = maxes[30], tomorrowMax = maxes[31];
-    const depth = [...RULES.precool].reverse().find(([t]) => todayMax >= t)![1];
-    const hours: string[] = aq.hourly.time, pm: (number | null)[] = aq.hourly.pm2_5;
-    const nowIdx = Math.max(0, hours.findIndex((t) => new Date(t + ":00+05:30").getTime() > Date.now()) - 1);
-    const pmNow = pm[nowIdx] ?? NaN, work = pm.slice(0, 24).filter((v, i) => v != null && i >= 9 && i < 19) as number[];
-    const pmWorkMax = work.length ? Math.max(...work) : NaN;
-    const smog = pmNow > RULES.pm25Limit;
+    const t = await getToday(city);
+    const depth = t.precool, pmNow = t.pmNow, pmWorkMax = t.pmWorkMax, smog = t.smog;
     const items: [string, string][] = [
-      ["Comfort band today", `${f1(n - RULES.half)} to ${f1(n + RULES.half)} °C. Centre ${f1(n)} °C from the last 30 days' mean of ${f1(rm)} °C outdoors (IMAC).`],
+      ["Comfort band today", `${f1(t.bandLo)} to ${f1(t.bandHi)} °C. Centre ${f1(t.neutral)} °C from the last 30 days' mean of ${f1(t.outdoorMean30)} °C outdoors (IMAC).`],
       ["AC set points", `Never below 24 °C or above 28 °C. Fans first whenever the room is above about 24 °C.`],
-      ["Afternoon pre-cool", `Today's forecast high is ${f1(todayMax)} °C, so rooms are pre-cooled ${depth === 0 ? "not at all" : `by ${Math.abs(depth)} °C from 16:00 to 17:00`} before the evening peak. Tomorrow's high: ${f1(tomorrowMax)} °C.`],
+      ["Afternoon pre-cool", `Today's forecast high is ${f1(t.todayMax)} °C, so rooms are pre-cooled ${depth === 0 ? "not at all" : `by ${Math.abs(depth)} °C from 16:00 to 17:00`} before the evening peak. Tomorrow's high: ${f1(t.tomorrowMax)} °C.`],
       ["Fresh air", Number.isFinite(pmNow) ? (smog ? `Outdoor PM2.5 is ${Math.round(pmNow)} µg/m³, above the national limit of 60. SETU stops free cooling and night flushing, keeps the minimum fresh air and runs purifiers on recirculation.` : `Outdoor PM2.5 is ${Math.round(pmNow)} µg/m³, under the national limit of 60. Fresh air and free cooling are allowed when CO2 passes 1,000 ppm or the outdoor air is cooler.`) : "No PM2.5 value right now; SETU falls back to CO2 only."],
       ["Working hours outlook", Number.isFinite(pmWorkMax) ? `PM2.5 peaks at ${Math.round(pmWorkMax)} µg/m³ between 09:00 and 19:00 today.` : "No forecast available."],
     ];
-    out.innerHTML = `<div class="panel pad"><h3>${esc(p.name)}${p.admin1 ? ", " + esc(p.admin1) : ""}</h3><p class="cap">Checked ${new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}. Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo.</p>
+    out.innerHTML = `<div class="panel pad"><h3>${esc(t.place)}</h3><p class="cap">Checked ${t.checked}. Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo.</p>
       <ul class="decisions">${items.map(([a, b]) => `<li><strong>${a}</strong><span>${esc(b)}</span></li>`).join("")}</ul></div>`;
   } catch (e) {
     out.innerHTML = `<div class="panel pad"><p class="small">${esc((e as Error).message || "The weather service did not answer.")} Try again, or try another city.</p></div>`;

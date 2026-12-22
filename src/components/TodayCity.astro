@@ -1,0 +1,187 @@
+---
+// First section of the landing page: what SETU would do today, for a real Indian city,
+// from today's forecast and air quality. Same rules and data source as /live#today.
+const cities = ["New Delhi", "Mumbai", "Bengaluru", "Chennai", "Kolkata", "Hyderabad", "Ahmedabad", "Pune"];
+const cards = [
+  { k: "band", label: "Comfort band" },
+  { k: "ac", label: "AC set point" },
+  { k: "pre", label: "Evening pre-cool" },
+  { k: "air", label: "Outdoor air" },
+];
+---
+<section class="today-city" id="today" aria-labelledby="today-title" data-today-home>
+  <div class="wrap">
+    <div class="tc-head">
+      <div>
+        <span class="eyebrow"><span class="dot" aria-hidden="true"></span>Live, from today's forecast and air quality</span>
+        <h1 id="today-title" class="tc-title">What SETU would do today in <span class="city" data-tc-city>New Delhi</span></h1>
+      </div>
+      <form class="tc-form" data-tc-form>
+        <div class="seg" role="group" aria-label="Pick a city" data-tc-chips>
+          {cities.map((c, i) => <button type="button" data-c={c} aria-pressed={i === 0 ? "true" : "false"}>{c}</button>)}
+        </div>
+        <div class="tc-search">
+          <label class="sr-only" for="tc-input">Any other city or town in India</label>
+          <input id="tc-input" class="input" name="city" placeholder="Any other city or town" autocomplete="off" />
+          <button class="btn btn-quiet btn-sm" type="submit">Check</button>
+        </div>
+      </form>
+    </div>
+
+    <p class="tc-verdict" data-tc-verdict aria-live="polite"><span class="skeleton" style="display:block;height:28px;width:70%"></span></p>
+
+    <ol class="tc-cards" data-tc-cards>
+      {cards.map((c, i) => (
+        <li class="tc-card" data-card={c.k}>
+          <span class="tc-label"><span class="n">{i + 1}</span>{c.label}</span>
+          <div class="tc-value num" data-v><span class="skeleton" style="display:block;height:34px;width:80%"></span></div>
+          <ul class="tc-points" data-p><li><span class="skeleton" style="display:block;height:14px;width:90%"></span></li><li><span class="skeleton" style="display:block;height:14px;width:70%"></span></li></ul>
+        </li>
+      ))}
+    </ol>
+
+    <div class="tc-foot">
+      <p class="cap" data-tc-source>Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Comfort band: IMAC, India's adaptive comfort model.</p>
+      <a class="textlink small" href="/live#today">Run a whole building live</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { getToday, TODAY_RULES as R, type Today } from "../scripts/today";
+
+  const root = document.querySelector<HTMLElement>("[data-today-home]");
+  if (root) {
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T;
+    const card = (k: string) => root.querySelector(`[data-card="${k}"]`) as HTMLElement;
+    const f1 = (n: number) => n.toFixed(1);
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+    const KEY = "setu-today-city";
+    let seq = 0;
+
+    const fill = (k: string, value: string, points: string[], tone = "") => {
+      const el = card(k);
+      el.dataset.tone = tone;
+      el.querySelector("[data-v]")!.innerHTML = value;
+      el.querySelector("[data-p]")!.innerHTML = points.map((p) => `<li>${p}</li>`).join("");
+    };
+
+    function verdict(t: Today) {
+      const day = t.todayMax >= 32 ? `A hot day, ${Math.round(t.todayMax)} °C at its peak` : t.todayMax >= 28 ? `A warm day, ${Math.round(t.todayMax)} °C at its peak` : `A mild day, ${Math.round(t.todayMax)} °C at its peak`;
+      const air = !Number.isFinite(t.pmNow) ? "" : t.smog ? " and smoggy air" : " and clean air";
+      const a1 = t.precool < 0 ? `pre-cools rooms by ${Math.abs(t.precool)} °C before the evening peak` : "skips pre-cooling";
+      const a2 = !Number.isFinite(t.pmNow) ? "ventilates on CO2 alone" : t.smog ? "keeps outdoor air out and runs purifiers" : "lets fresh air in whenever CO2 rises";
+      return `<strong>${day}${air}.</strong> <span>SETU ${a1}${a2.includes(" and ") ? ", " : " and "}${a2}.</span>`;
+    }
+
+    function render(t: Today) {
+      $("[data-tc-verdict]").innerHTML = verdict(t);
+      fill("band", `${f1(t.bandLo)}<span class="to">to</span>${f1(t.bandHi)}<span class="u">°C</span>`, [
+        `Centred on <b>${f1(t.neutral)} °C</b>, set by the last 30 days outdoors (mean ${f1(t.outdoorMean30)} °C)`,
+        "Each room is held inside it, not at one fixed number",
+      ]);
+      fill("ac", `${R.setpointMin}<span class="to">to</span>${R.setpointMax}<span class="u">°C</span>`, [
+        `Fans first whenever a room is above about ${R.fanFirstAbove} °C`,
+        `AC never set colder than ${R.setpointMin} °C`,
+      ]);
+      fill("pre", t.precool < 0 ? `−${f1(Math.abs(t.precool))}<span class="u">°C, 16:00 to 17:00</span>` : `None<span class="u">today</span>`, [
+        `Forecast high <b>${f1(t.todayMax)} °C</b> today, ${f1(t.tomorrowMax)} °C tomorrow`,
+        t.precool < 0 ? "Rooms cooled a little extra, then coast through the evening peak" : "Not needed below a 32 °C high",
+      ], t.precool < 0 ? "warm" : "");
+      if (Number.isFinite(t.pmNow)) {
+        fill("air", `${Math.round(t.pmNow)}<span class="u">µg/m³ PM2.5</span>`, [
+          `<span class="pill ${t.smog ? "bad" : "good"}">${t.smog ? "Above" : "Within"} the national limit of ${R.pm25Limit}</span>`,
+          t.smog ? "Free cooling and night flushing off, purifiers on recirculation" : `Fresh air when CO2 passes ${R.co2Limit.toLocaleString("en-IN")} ppm or outside is cooler`,
+          ...(Number.isFinite(t.pmWorkMax) ? [`Working-hours peak today: <b>${Math.round(t.pmWorkMax)}</b> (09:00 to 19:00)`] : []),
+        ], t.smog ? "bad" : "good");
+      } else {
+        fill("air", `No reading<span class="u">right now</span>`, ["SETU falls back to CO2 sensors alone"]);
+      }
+      $("[data-tc-source]").textContent = `${t.place}, checked ${t.checked}. Weather: Open-Meteo. Air quality: Copernicus Atmosphere Monitoring Service (CAMS) via Open-Meteo. Comfort band: IMAC, India's adaptive comfort model.`;
+    }
+
+    async function run(city: string) {
+      const my = ++seq;
+      $("[data-tc-city]").textContent = city;
+      root!.setAttribute("aria-busy", "true");
+      root!.classList.add("loading");
+      root!.querySelectorAll<HTMLButtonElement>("[data-tc-chips] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === city)));
+      try {
+        const t = await getToday(city);
+        if (my !== seq) return;
+        $("[data-tc-city]").textContent = t.place.split(",")[0];
+        render(t);
+        try { localStorage.setItem(KEY, city); } catch {}
+      } catch (e) {
+        if (my !== seq) return;
+        $("[data-tc-verdict]").innerHTML = `<span class="small">${esc((e as Error).message || "The weather service did not answer.")} Try again, or pick another city.</span>`;
+      } finally {
+        if (my === seq) { root!.removeAttribute("aria-busy"); root!.classList.remove("loading"); }
+      }
+    }
+
+    root.querySelector("[data-tc-chips]")!.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-c]");
+      if (b) run(b.dataset.c!);
+    });
+    $("[data-tc-form]").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const v = ($("#tc-input") as HTMLInputElement).value.trim();
+      if (v) run(v);
+    });
+    let start = "New Delhi";
+    try { start = localStorage.getItem(KEY) || start; } catch {}
+    run(start);
+  }
+</script>
+
+<style>
+  .today-city { padding: var(--s8) 0 var(--s8); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgb(var(--leaf) / 0.05), transparent 70%); }
+  .eyebrow { display: inline-flex; align-items: center; gap: var(--s2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--leaf)); box-shadow: 0 0 0 4px rgb(var(--leaf) / 0.15); animation: pulse 2.4s var(--ease-ui) infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 7px rgb(var(--leaf) / 0.05); } }
+  @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+
+  .tc-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--s7); align-items: end; }
+  .tc-title { font-size: var(--t-h1); line-height: 1.08; letter-spacing: -0.03em; max-width: 16ch; }
+  .city { color: rgb(var(--leaf)); }
+  .tc-form { display: grid; gap: var(--s3); justify-items: start; }
+  .tc-search { display: flex; gap: var(--s2); width: 100%; max-width: 360px; }
+  .tc-search .input { padding: var(--s2) var(--s3); font-size: var(--t-small); }
+
+  .tc-verdict { margin: var(--s7) 0 var(--s5); font-size: var(--t-h3); line-height: 1.35; letter-spacing: -0.01em; max-width: 44ch; min-height: 2.7em; }
+  .tc-verdict strong { font-weight: 600; }
+  .tc-verdict span { color: var(--text-2); }
+
+  .tc-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4); }
+  .tc-card { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); background: rgb(var(--white) / 0.6); border: 1px solid var(--line); border-top: 3px solid rgb(var(--leaf) / 0.5); border-radius: var(--r-md); transition: opacity 240ms var(--ease-ui), border-color 240ms var(--ease-ui); }
+  .tc-card[data-tone="warm"] { border-top-color: rgb(var(--sun)); }
+  .tc-card[data-tone="bad"] { border-top-color: rgb(var(--heat)); }
+  .loading .tc-card, .loading .tc-verdict { opacity: 0.55; }
+  .tc-label { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-small); font-weight: 500; color: var(--text-2); }
+  .tc-label .n { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--fill-2); font-size: var(--t-cap); color: var(--text-2); flex: none; }
+  .tc-value { font-size: var(--t-h2); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+  .tc-value :global(.to) { font-size: var(--t-body); font-weight: 500; color: var(--text-3); margin: 0 6px; }
+  .tc-value :global(.u) { font-size: var(--t-small); font-weight: 500; color: var(--text-2); margin-left: 6px; letter-spacing: 0; }
+  .tc-points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); font-size: var(--t-small); color: var(--text-2); }
+  .tc-points :global(li) { padding-left: var(--s4); position: relative; }
+  .tc-points :global(li::before) { content: ""; position: absolute; left: 0; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+  .tc-points :global(li:has(.pill)) { padding-left: 0; }
+  .tc-points :global(li:has(.pill)::before) { display: none; }
+  .tc-points :global(b) { color: var(--text); font-weight: 600; }
+  .tc-points :global(.pill) { display: inline-block; font-size: var(--t-cap); font-weight: 500; padding: 2px var(--s2); border-radius: var(--r-sm); border: 1px solid; }
+  .tc-points :global(.pill.good) { color: rgb(var(--leaf)); border-color: rgb(var(--leaf) / 0.3); background: rgb(var(--leaf) / 0.06); }
+  .tc-points :global(.pill.bad) { color: rgb(var(--heat)); border-color: rgb(var(--heat) / 0.35); background: rgb(var(--heat) / 0.07); }
+
+  .tc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s5); margin-top: var(--s5); flex-wrap: wrap; }
+  .tc-foot .cap { max-width: 80ch; }
+
+  @media (max-width: 1080px) { .tc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) {
+    .tc-head { grid-template-columns: 1fr; gap: var(--s5); }
+    .tc-title { font-size: var(--t-h2); }
+    .tc-verdict { font-size: var(--t-lead); margin-top: var(--s6); }
+    .today-city { padding: var(--s6) 0; }
+  }
+  @media (max-width: 560px) { .tc-cards { grid-template-columns: 1fr; } .tc-search { max-width: none; } }
+</style>
