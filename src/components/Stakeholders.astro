@@ -13,7 +13,7 @@ const co2ok = zones.filter((z) => z.co2ok).length;
 const kSetu = zones.reduce((a, z) => a + z.kwhSetu, 0), kBase = zones.reduce((a, z) => a + z.kwhBase, 0);
 const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
 const billBaseM = o.bill_base_rs / 12, billSetuM = o.bill_setu_rs / 12;
-const netMonthly = (o.rs_saved_yr - o.saas_rs_yr) / 12;
+const netMonthly = (o.base_rs_saved_yr - o.saas_rs_yr) / 12;
 const month = 5;
 const recovered = Math.min(o.capex_rs, netMonthly * month);
 const lakh = (v: number) => `₹${(v / 1e5).toFixed(1)} L`;

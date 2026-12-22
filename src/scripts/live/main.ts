@@ -23,6 +23,8 @@ const D = LIVE as unknown as { rooms: { name: string; type: string; area: number
 const RULES = { setpointMin: 24, setpointMax: 28, co2Limit: 1000, pm25Limit: 60, holdS: 45, precool: [[0, 0], [32, -0.5], [36, -1.0], [40, -1.5]],
   imacSlope: 0.28, imacIntercept: 17.87, half: 3.5, voteStep: 0.25, voteMaxWarm: 1, voteMaxCool: 0.5, minVotes: 10, hotShare: 0.08, coldShare: 0.03 };
 const KIT = { m2: 5000, saasPerM2: 36 };
+// Base kit (no fan speed control, no fresh-air fans) keeps this share of the full-kit rupee saving (reference office, model run 22 Dec 2026)
+const BASE_SHARE = (() => { const r = (MATRIX as any[]).find((x) => x.archetype === "office" && x.city === "delhi"); return r.base_rs_saved_yr / r.rs_saved_yr; })();
 const DEVICE = "setu-room-8426";
 const BROKER = "wss://broker.hivemq.com:8884/mqtt";
 
@@ -179,7 +181,7 @@ function renderOwner() {
     [`${Math.round(((kN.kWh - kS.kWh) / 1000) * 0.675)} t`, "CO2 avoided a year (CEA 0.675 t/MWh)"],
   ].map(([b, s]) => `<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
   barChart();
-  paybackChart(billN - billS);
+  paybackChart((billN - billS) * (S.kit === 180 ? BASE_SHARE : 1));
   const mv = SUMMARY.mv;
   $("[data-proof]").textContent = `A regression model learns the normal building from weather and occupancy (error ${f1(mv.baseline_model_CVRMSE_pct)}%, inside the ASHRAE Guideline 14 limit). Comparing the SETU year with that model gives a verified saving of ${pct(mv.verified_savings_pct)}, plus or minus ${Math.round(mv.savings_uncertainty_pct_of_savings_95ci)}% of the saving at 95% confidence (IPMVP Option C). In this simulation the true saving is ${pct(mv.true_savings_pct)}, so the method finds it. In a pilot the same method runs on real bills.`;
 }
@@ -313,8 +315,8 @@ function renderLab() {
   const area = S.labArea || Number(r.floor_m2), k = area / Number(r.floor_m2);
   ($("[data-lab-area]") as HTMLInputElement).value = String(Math.round(area));
   const saved = Number(r.rs_saved_yr) * k, saas = Number(r.saas_rs_yr) * k;
-  const pay = (capex: number) => (saved - saas > 0 ? (capex / (saved - saas)) * 12 : Infinity);
-  const p1 = pay(Number(r.capex_rs) * k), p2 = pay(400 * area);
+  const pay = (capex: number, s: number) => (s - saas > 0 ? (capex / (s - saas)) * 12 : Infinity);
+  const p1 = pay(Number(r.capex_rs) * k, Number(r.base_rs_saved_yr) * k), p2 = pay(400 * area, saved);
   $("[data-lab-kpis]").innerHTML = [
     [pct(Number(r.EPI_cut_pct)), "less electricity"],
     [lakh(saved) + " a year", `bill saved (${pct(Number(r.bill_cut_pct))})`],

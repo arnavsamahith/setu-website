@@ -119,8 +119,9 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}%`;
       o("range").textContent = `Likely range ${(m.EPI_cut_pct * p10).toFixed(0)}% to ${(m.EPI_cut_pct * p90).toFixed(0)}%, from our uncertainty study`;
       o("rs").textContent = inr(rs);
-      const when = (c: number) => (c / net < 2 ? `${Math.max(1, Math.round((c / net) * 12))} months` : `${(c / net).toFixed(1)} years`);
-      o("payback").textContent = net > 0 ? `${when(capex)} to ${when(capexFull)}` : "Not on energy alone";
+      const when = (c: number, n: number) => (c / n < 2 ? `${Math.max(1, Math.round((c / n) * 12))} months` : `${(c / n).toFixed(1)} years`);
+      const netBase = rs * (m.base_rs_saved_yr / m.rs_saved_yr) - saas;
+      o("payback").textContent = net > 0 && netBase > 0 ? `${when(capex, netBase)} to ${when(capexFull, net)}` : "Not on energy alone";
       o("band").textContent = `${m.in_band_pct_base.toFixed(0)}% to ${m.in_band_pct_setu.toFixed(0)}%`;
       o("co2").textContent = `${m.co2_safe_pct_base.toFixed(0)}% to ${m.co2_safe_pct_setu.toFixed(0)}%`;
       o("t").textContent = `${(m.tCO2_saved * s).toFixed(0)} tonnes`;

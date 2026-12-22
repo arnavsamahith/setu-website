@@ -18,7 +18,7 @@ const headline = [
   ["Maximum demand", `${o.max_kW_base.toFixed(0)} kW`, `${o.max_kW_setu.toFixed(0)} kW`, ""],
   ["Money lost to AC faults, a year", `₹${Math.round(S.fdd_value.baseline.rs_lost_to_faults).toLocaleString("en-IN")}`, `₹${Math.round(S.fdd_value.setu.rs_lost_to_faults).toLocaleString("en-IN")}`, "found in 2 to 3 days"],
   ["CO₂ and water avoided, a year", "", `${o.tCO2_saved.toFixed(0)} t, ${o.water_kL_saved.toFixed(0)} kL`, ""],
-  ["Payback on the kit", "", `${o.payback_months.toFixed(1)} months`, "₹180 per m² + ₹36 per m² a year"],
+  ["Payback on the base kit", "", `${o.payback_months.toFixed(1)} months`, `₹180 per m² + ₹36 per m² a year; saves ${o.base_saving_pct.toFixed(1)}% on its own`],
 ];
 const studies = [
   { m: "Fans together with AC", f: "36% and 32% less compressor energy", s: "Miller 2021; Kent 2023", url: "" },
@@ -122,7 +122,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     <div class="wrap">
       <div class="head">
         <h2 id="all">Four building types, four climates</h2>
-        <p class="lead">Select a column heading to sort. Schools have fans only, so their gain is mostly healthy air, and the payback on energy alone is slow.</p>
+        <p class="lead">Select a column heading to sort. Payback is on the base kit, using the base kit's own saving; the other columns are for the full kit. Schools have fans only, so their gain is mostly healthy air, and the payback on energy alone is slow.</p>
       </div>
       <div class="table-wrap">
         <table class="data" data-sortable>
@@ -194,7 +194,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
         <li>Moving load out of the evening peak saves rupees, not units. We never count it as energy saved.</li>
         <li>Smog-aware fresh air now reads live outdoor PM2.5 (Copernicus CAMS through Open-Meteo) in <a href="/live#today">SETU Live</a>, but the year-long results still assume clean outdoor air. Full planning ahead (model predictive control) is in development.</li>
         <li>Comfort was already good in the normal building (98.4% of occupied hours in the IMAC band). SETU keeps it there while cutting electricity. Most of the gain in comfortable person-hours per kWh comes from fresh air: in our model, normal rooms get no fresh air and sit over 1,000 ppm CO2 for most of the day.</li>
-        <li>Payback depends on the kit. The base kit (sensors, meter, edge computer) pays back in about 7 months in the reference office. A full kit that also controls fans, adds fresh-air fans and talks to central AC systems costs about ₹400 per m² and pays back in about 15 months.</li>
+        <li>Payback depends on the kit. The base kit (sensors, meter, edge computer) saves 20.6% on its own and pays back in about 8 months in the reference office. The full kit also controls fan speed, adds fresh-air fans and talks to central AC systems; it is needed for the full 23.1%, costs about ₹400 per m² and pays back in about 15 months.</li>
         <li>The four newest live behaviours (comfort votes, night flushing, the 24 °C rule and forecast-sized pre-cooling) moved the office result from {f0.kWh_saving_pct.toFixed(1)}% to {f1.kWh_saving_pct.toFixed(1)}% saved, and kept comfort and air quality the same or better.</li>
       </ul>
     </div>

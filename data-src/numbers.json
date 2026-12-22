@@ -29,7 +29,9 @@
     "kit_rs_per_m2": 180,
     "full_kit_rs_per_m2": 400,
     "software_rs_per_m2_yr": 36,
-    "payback_months_base_kit": 7.0,
+    "payback_months_base_kit": 7.9,
+    "base_kit_saving_pct": 20.6,
+    "base_kit_rs_saved_yr": 1555655,
     "payback_months_full_kit": 15.5,
     "faults_rs_recovered_yr": 41470
   },
@@ -87,7 +89,8 @@
       "bill_cut_pct": 21.8,
       "in_band_pct_base": 98.4,
       "in_band_pct_setu": 99.6,
-      "payback_months_base_kit": 7.0,
+      "base_kit_saving_pct": 20.6,
+      "payback_months_base_kit": 7.9,
       "tco2_saved_yr": 130.8
     },
     {
@@ -97,7 +100,8 @@
       "bill_cut_pct": 23.2,
       "in_band_pct_base": 99.8,
       "in_band_pct_setu": 99.7,
-      "payback_months_base_kit": 5.6,
+      "base_kit_saving_pct": 21.5,
+      "payback_months_base_kit": 5.9,
       "tco2_saved_yr": 134.5
     },
     {
@@ -107,7 +111,8 @@
       "bill_cut_pct": 23.1,
       "in_band_pct_base": 99.4,
       "in_band_pct_setu": 99.7,
-      "payback_months_base_kit": 6.5,
+      "base_kit_saving_pct": 21.7,
+      "payback_months_base_kit": 7.1,
       "tco2_saved_yr": 148.7
     },
     {
@@ -117,7 +122,8 @@
       "bill_cut_pct": 23.3,
       "in_band_pct_base": 99.9,
       "in_band_pct_setu": 99.7,
-      "payback_months_base_kit": 6.9,
+      "base_kit_saving_pct": 20.6,
+      "payback_months_base_kit": 7.8,
       "tco2_saved_yr": 131.8
     },
     {
@@ -127,7 +133,8 @@
       "bill_cut_pct": 20.0,
       "in_band_pct_base": 79.4,
       "in_band_pct_setu": 99.6,
-      "payback_months_base_kit": 8.6,
+      "base_kit_saving_pct": 21.6,
+      "payback_months_base_kit": 9.6,
       "tco2_saved_yr": 12.6
     },
     {
@@ -137,7 +144,8 @@
       "bill_cut_pct": 20.4,
       "in_band_pct_base": 100.0,
       "in_band_pct_setu": 99.6,
-      "payback_months_base_kit": 7.4,
+      "base_kit_saving_pct": 23.0,
+      "payback_months_base_kit": 7.6,
       "tco2_saved_yr": 13.2
     },
     {
@@ -147,7 +155,8 @@
       "bill_cut_pct": 20.2,
       "in_band_pct_base": 80.0,
       "in_band_pct_setu": 99.6,
-      "payback_months_base_kit": 8.6,
+      "base_kit_saving_pct": 22.5,
+      "payback_months_base_kit": 9.1,
       "tco2_saved_yr": 14.1
     },
     {
@@ -157,7 +166,8 @@
       "bill_cut_pct": 20.0,
       "in_band_pct_base": 100.0,
       "in_band_pct_setu": 99.6,
-      "payback_months_base_kit": 9.3,
+      "base_kit_saving_pct": 22.2,
+      "payback_months_base_kit": 10.5,
       "tco2_saved_yr": 12.8
     },
     {
@@ -167,7 +177,8 @@
       "bill_cut_pct": 23.6,
       "in_band_pct_base": 48.4,
       "in_band_pct_setu": 61.6,
-      "payback_months_base_kit": 8.1,
+      "base_kit_saving_pct": 22.3,
+      "payback_months_base_kit": 9.3,
       "tco2_saved_yr": 54.9
     },
     {
@@ -177,7 +188,8 @@
       "bill_cut_pct": 27.9,
       "in_band_pct_base": 41.7,
       "in_band_pct_setu": 50.5,
-      "payback_months_base_kit": 5.1,
+      "base_kit_saving_pct": 26.3,
+      "payback_months_base_kit": 5.8,
       "tco2_saved_yr": 75.0
     },
     {
@@ -187,7 +199,8 @@
       "bill_cut_pct": 26.6,
       "in_band_pct_base": 37.8,
       "in_band_pct_setu": 51.1,
-      "payback_months_base_kit": 6.9,
+      "base_kit_saving_pct": 24.6,
+      "payback_months_base_kit": 8.1,
       "tco2_saved_yr": 70.4
     },
     {
@@ -197,7 +210,8 @@
       "bill_cut_pct": 26.7,
       "in_band_pct_base": 50.1,
       "in_band_pct_setu": 71.7,
-      "payback_months_base_kit": 7.6,
+      "base_kit_saving_pct": 20.5,
+      "payback_months_base_kit": 10.9,
       "tco2_saved_yr": 60.2
     },
     {
@@ -207,7 +221,8 @@
       "bill_cut_pct": 18.6,
       "in_band_pct_base": 39.9,
       "in_band_pct_setu": 40.9,
-      "payback_months_base_kit": 55.7,
+      "base_kit_saving_pct": 18.5,
+      "payback_months_base_kit": 61.6,
       "tco2_saved_yr": 3.6
     },
     {
@@ -217,7 +232,8 @@
       "bill_cut_pct": 17.7,
       "in_band_pct_base": 18.4,
       "in_band_pct_setu": 20.5,
-      "payback_months_base_kit": 48.1,
+      "base_kit_saving_pct": 17.4,
+      "payback_months_base_kit": 51.2,
       "tco2_saved_yr": 3.6
     },
     {
@@ -227,7 +243,8 @@
       "bill_cut_pct": 19.2,
       "in_band_pct_base": 26.8,
       "in_band_pct_setu": 28.9,
-      "payback_months_base_kit": 57.1,
+      "base_kit_saving_pct": 19.1,
+      "payback_months_base_kit": 62.5,
       "tco2_saved_yr": 3.9
     },
     {
@@ -237,7 +254,8 @@
       "bill_cut_pct": 24.3,
       "in_band_pct_base": 46.7,
       "in_band_pct_setu": 51.6,
-      "payback_months_base_kit": 37.4,
+      "base_kit_saving_pct": 23.3,
+      "payback_months_base_kit": 43.4,
       "tco2_saved_yr": 5.1
     }
   ]
