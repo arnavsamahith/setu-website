@@ -44,7 +44,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const css = (v: string) => getComputedStyle(document.body).getPropertyValue(v).trim();
 const col = (v: string, a = 1) => `rgb(${css(v)} / ${a})`;
 
-const START = { view: "fm", day: "spring" as DayKey, step: 60, mode: "setu" as Mode, room: 2 };
+const START = { view: "fm", day: "spring" as DayKey, step: 61, mode: "setu" as Mode, room: 2 };
 const S = { ...START, playing: false, eventSent: false, real: 100, assigned: new Set<number>(),
   labType: "office", labCity: "delhi", labArea: 0, votes: { hot: 0, ok: 0, cold: 0 }, voteShift: 0, code: "" };
 let timer: number | undefined;
@@ -447,12 +447,12 @@ function onTelemetry(m: Record<string, unknown>, src: "board" | "virtual") {
 // ---------------------------------------------------------------- guided tour
 const TOUR = [
   { view: "fm", day: "spring", step: 26, mode: "setu", room: 2, title: "06:30, before anyone arrives", text: "This is a 40-room office in New Delhi on a real April day. Rooms are empty and the machines rest. Where the night air is cooler, SETU flushes rooms with outdoor air first. Tap any room to see why." },
-  { view: "fm", day: "spring", step: 60, mode: "normal", room: 2, title: "15:00, the normal way", text: "Look at the machines first. Any machine in red is running for rooms with nobody in them. Note the kWh used so far." },
-  { view: "fm", day: "spring", step: 60, mode: "setu", room: 2, title: "15:00, with SETU", text: "Same weather, same people. SETU adds up what the rooms on each machine need, then runs that machine well or rests it. Compare the kWh figure." },
-  { view: "fm", day: "spring", step: 60, mode: "setu", room: 2, title: "Faults found in days, not at the annual service", text: `Each machine's meter is compared with what a clean one should draw. We put ${FT.faults} faults into ${FT.years} simulated years and SETU found ${FT.found}, the ones on shared machines within ${FT.shared_found_max_days} days.` },
+  { view: "fm", day: "spring", step: 61, mode: "normal", room: 2, title: "15:15, the normal way", text: "Look at the machines first. Any machine in red is running for rooms with nobody in them. Note the kWh used so far." },
+  { view: "fm", day: "spring", step: 61, mode: "setu", room: 2, title: "15:15, with SETU", text: "Same weather, same people. SETU adds up what the rooms on each machine need, then runs that machine well or rests it. Compare the kWh figure." },
+  { view: "fm", day: "spring", step: 61, mode: "setu", room: 2, title: "Faults found in days, not at the annual service", text: `Each machine's meter is compared with what a clean one should draw. We put ${FT.faults} faults into ${FT.years} simulated years and SETU found ${FT.found}, the ones on shared machines within ${FT.shared_found_max_days} days.` },
   { view: "grid", day: "event", step: 68, mode: "setu", room: 2, title: "The hottest weekday, 42 °C outside", text: "The DISCOM needs load cut between 17:00 and 19:00. Press 'Send grid event' and then Play. SETU rests machines in rotation. A few rooms run slightly warm, and the desk shows how many." },
-  { view: "owner", day: "spring", step: 60, mode: "setu", room: 2, title: "What the owner sees", text: "₹12 per m² a month, nothing upfront. See what is left after paying for SETU, and move the slider to test a bad year." },
-  { view: "occupant", day: "spring", step: 60, mode: "setu", room: 2, title: "Your turn", text: "Scan the QR code with your phone and vote. Your vote reaches this room and moves its target under SETU's rules." },
+  { view: "owner", day: "spring", step: 61, mode: "setu", room: 2, title: "What the owner sees", text: "₹12 per m² a month, nothing upfront. See what is left after paying for SETU, and move the slider to test a bad year." },
+  { view: "occupant", day: "spring", step: 61, mode: "setu", room: 2, title: "Your turn", text: "Scan the QR code with your phone and vote. Your vote reaches this room and moves its target under SETU's rules." },
 ];
 let tourI = 0;
 function showTour(i: number) {
