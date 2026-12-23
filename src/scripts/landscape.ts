@@ -50,16 +50,16 @@ function hash(i: number) { const x = Math.sin(i * 12.9898) * 43758.5453; return 
 
 type Callout = { from: number; to: number; x: number; y: number; dx: number; dy: number; title: string; sub: string; kind?: "warn" | "grid" };
 export const CALLOUTS: Callout[] = [
-  { from: 4.4, to: 8.2, x: 1564, y: 430, dx: -200, dy: -110, title: "Night flushing", sub: "Cool outdoor air, fans only" },
+  { from: 4.4, to: 8.2, x: 1564, y: 430, dx: -200, dy: -110, title: "Night flushing", sub: "Cool outdoor air, no AC" },
   { from: 8.2, to: 9.2, x: 1500, y: 330, dx: -190, dy: -90, title: "Cooling starts 08:20", sub: "40 minutes is enough today" },
   { from: 9.5, to: 10.9, x: 1333, y: 384, dx: -190, dy: -120, title: "Hostel tank filling", sub: "Pumps and heaters on solar" },
-  { from: 10.9, to: 13.3, x: 1480, y: 430, dx: -250, dy: -150, title: "Open office, floor 4", sub: "Fan 3, AC 26 °C, in band" },
+  { from: 10.9, to: 13.3, x: 1480, y: 430, dx: -250, dy: -150, title: "Open office machine", sub: "Efficient load, rooms in band" },
   { from: 13.3, to: 14.8, x: 1540, y: 455, dx: -250, dy: -150, title: "Meeting room empty", sub: "Lights off, 2 °C setback" },
   { from: 14.8, to: 16.3, x: 1503, y: 300, dx: -260, dy: -130, title: "Outdoor unit 2: +18% power", sub: "Work order: ₹4,100 a month", kind: "warn" },
-  { from: 16.3, to: 17.0, x: 902, y: 470, dx: -30, dy: -170, title: "The grid asks for help", sub: "SETU offers 32 kW for 2 h", kind: "grid" },
-  { from: 17.0, to: 19.0, x: 1500, y: 380, dx: -250, dy: -140, title: "Grid event running", sub: "ACs take turns, fans carry comfort", kind: "grid" },
+  { from: 16.3, to: 17.0, x: 902, y: 470, dx: -30, dy: -170, title: "The grid asks for help", sub: "Machines get ready to take turns", kind: "grid" },
+  { from: 17.0, to: 19.0, x: 1500, y: 380, dx: -250, dy: -140, title: "Grid event running", sub: "Machines rest in turn, 15 minutes each", kind: "grid" },
   { from: 19.3, to: 21.5, x: 1500, y: 450, dx: -240, dy: -150, title: "Everyone has gone", sub: "ACs, lights and plugs off" },
-  { from: 21.5, to: 24, x: 1368, y: 470, dx: -230, dy: -160, title: "Hostel at night", sub: "Fans first, AC only if needed" },
+  { from: 21.5, to: 24, x: 1368, y: 470, dx: -230, dy: -160, title: "Hostel at night", sub: "AC only in rooms with someone in" },
 ];
 
 export interface SceneController { set(h: number): void; get(): number; el: HTMLElement; }

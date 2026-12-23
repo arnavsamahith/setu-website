@@ -1,8 +1,10 @@
 ---
+import N from "../data/numbers.json";
+const i = (N as any).impact, inr = (v: number) => `₹${v.toLocaleString("en-IN")}`;
 const steps = [
-  { name: "SETU Lite", need: "Your electricity bills. No hardware.", get: "Finds billing mistakes, an oversized contract demand, power-factor penalties and waste at night. Report on WhatsApp.", price: "First report free" },
-  { name: "SETU Kit", need: "Two technicians for about a day.", get: "Sensors, meter and edge controller with all six engines. Learns the building in 14 days with no engineer on site.", price: "Office: ₹180 per m² installed (₹400 with fan and fresh-air control), then ₹36 per m² a year" },
-  { name: "SETU Grid", need: "A fleet of SETU buildings.", get: "For utilities and aggregators: many buildings pooled into one firm, dispatchable block of load that never leaves the comfort band.", price: "Talk to us" },
+  { name: "Bill check", need: "Twelve months of electricity bills. No hardware.", get: "Billing mistakes, an oversized contract demand, power-factor penalties and night waste, in plain rupees.", price: "Free" },
+  { name: "Switchboard check", need: "An electrician at your panel for a day, then 30 days of readings.", get: "A meter on each shared AC machine, lights, plugs and pumps. You see which machine wastes what before you commit.", price: `${inr(i.switchboard_check_rs)}, credited back when you subscribe` },
+  { name: "SETU subscription", need: "Nothing upfront.", get: "Sensing in every room, control of every machine, filtered fresh air, fault alerts, repairs and a savings report you can check against your own bill.", price: `₹${i.pay_rs_per_m2_month} per m² a month for 5 years, then ₹${i.price_after_year5_rs_per_m2_month}. Smallest plan ${inr(i.minimum_rs_per_month)} a month` },
 ];
 ---
 <ol class="path">

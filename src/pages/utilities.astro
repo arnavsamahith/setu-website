@@ -4,17 +4,17 @@ import fleet from "../data/fleet_100_buildings.json";
 import summary from "../data/summary.json";
 const F = fleet as any[];
 const dr = (summary as any).dr_event;
-const rowName = ["Comfort-safe flexible load at 17:00, hot weekday", "Electricity saved a year", "Bills saved a year", "CO₂ avoided a year"];
+const rowName = ["Cooling load that could pause for an hour at 17:00 on a hot weekday", "Electricity saved a year", "Bills saved a year", "CO₂ avoided a year"];
 const fmt = [(v: number) => `${v.toFixed(2)} MW`, (v: number) => `${v.toFixed(1)} GWh`, (v: number) => `₹${v.toFixed(1)} crore`, (v: number) => `${Math.round(v).toLocaleString("en-IN")} t`];
 ---
-<Base title="For utilities" description="SETU turns everyday buildings into flexible load a distribution company can dispatch in the evening peak, without making anyone uncomfortable.">
+<Base title="For utilities" description="SETU turns everyday buildings into flexible load a distribution company can dispatch in the evening peak, with comfort reported for every event.">
   <section class="section intro">
     <div class="wrap cols">
       <div>
         <span class="eyebrow">For distribution companies and aggregators</span>
-        <h1>Evening peak relief from buildings you already serve</h1>
+        <h1>{Math.round(dr.avg_shed_kW_vs_baseline)} kW less in a grid event, from one ordinary office</h1>
       </div>
-      <p class="lead">Cooling can be up to a third of demand on hot nights, and Time-of-Day tariffs already price the 5 pm to 9 pm window higher. SETU buildings publish how much load they can shed for two hours without any room leaving its comfort band, and answer your events over OpenADR.</p>
+      <p class="lead">Cooling can be up to a third of demand on hot nights, and Time-of-Day tariffs already price the 5 pm to 9 pm window higher. SETU buildings are designed to publish how much cooling they can pause, answer your events over OpenADR, and report comfort next to every kilowatt.</p>
     </div>
   </section>
 
@@ -34,8 +34,8 @@ const fmt = [(v: number) => `${v.toFixed(2)} MW`, (v: number) => `${v.toFixed(1)
           <dl class="nums">
             <div><dt>Less than a normal building, during the event</dt><dd class="num" data-n="vsbase">not sent yet</dd></div>
             <div><dt>Extra shed on top of SETU's normal day</dt><dd class="num" data-n="vssetu">not sent yet</dd></div>
-            <div><dt>Room-hours in the comfort band during the event</dt><dd class="num" data-n="band">not sent yet</dd></div>
-            <div><dt>Comfort-safe flexibility, building model estimate</dt><dd class="num">{dr.comfort_safe_flex_kW_estimate.toFixed(0)} kW</dd></div>
+            <div><dt>Occupied room-hours in the comfort band during the event</dt><dd class="num" data-n="band">not sent yet</dd></div>
+            <div><dt>Cooling load that could pause for an hour, model estimate</dt><dd class="num">{dr.comfort_safe_flex_kW_estimate.toFixed(0)} kW</dd></div>
           </dl>
         </div>
         <p class="cap" data-desk-note>Grey: normal building. Green: SETU on a normal day. Amber: SETU answering the event. Shaded: the evening peak.</p>
@@ -62,10 +62,10 @@ const fmt = [(v: number) => `${v.toFixed(2)} MW`, (v: number) => `${v.toFixed(1)
     <div class="wrap">
       <div class="head"><h2 id="how-t">How dispatch works</h2></div>
       <ol class="flow">
-        <li><span class="num">1</span><div><h3>Every building publishes its envelope</h3><p class="small muted">Each day the building twin works out how many kW each room can give up for two hours at each hour without leaving its comfort band.</p></div></li>
-        <li><span class="num">2</span><div><h3>You send an event</h3><p class="small muted">An OpenADR 3.0 event from your system, or from the SETU Grid desk, with a window and a target.</p></div></li>
-        <li><span class="num">3</span><div><h3>Buildings share the load</h3><p class="small muted">Rooms pre-cool slightly before the window, then ACs take turns and fans carry comfort. Pumps and water heaters wait. No room feels an event.</p></div></li>
-        <li><span class="num">4</span><div><h3>Delivery is measured</h3><p class="small muted">Delivered against committed, per building and per feeder, from the panel meters, with comfort reported alongside.</p></div></li>
+        <li><span class="num">1</span><div><h3>Every building publishes its envelope</h3><p class="small muted">Each day the building twin works out how much cooling each room can pause at each hour while staying in its comfort band.</p></div></li>
+        <li><span class="num">2</span><div><h3>You send an event</h3><p class="small muted">An OpenADR event from your system, with a window and a target.</p></div></li>
+        <li><span class="num">3</span><div><h3>Buildings share the load</h3><p class="small muted">Rooms pre-cool slightly before the window, then each machine rests for 15 minutes in rotation. Pumps and water heaters wait. A few rooms run slightly warm on the hottest days, so each owner chooses whether to join.</p></div></li>
+        <li><span class="num">4</span><div><h3>Delivery is measured</h3><p class="small muted">Delivered against committed, per building and per feeder, from the panel meters. Owners agree separately before their figures are pooled, and no room-level data is shared.</p></div></li>
       </ol>
     </div>
   </section>

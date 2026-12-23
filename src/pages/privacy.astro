@@ -1,0 +1,104 @@
+---
+import Base from "../layouts/Base.astro";
+const data = [
+  ["Is someone in this room", "Radar, seen or not seen. No image, sound or identity", "Stays on the controller inside the building", "Rolled into room totals every day"],
+  ["Temperature, humidity, CO₂, light", "About the room, not a person", "Building, with hourly averages in the cloud", "Life of the subscription"],
+  ["Machine electricity", "About the machine", "Building and cloud", "Life of the subscription, for proof of savings"],
+  ["Comfort votes", "Too warm, just right or too cold. No name, number or phone ID kept", "Pooled per room for a week", "Then only the room's setting remains"],
+  ["Facility team contacts", "Name, phone and email, to send work orders", "Cloud, encrypted", "Until the person or the site leaves"],
+];
+const duties = [
+  ["Clear notice, on its own page", "Rule 3", "A one-page notice in English and the local language at every entrance and before the first vote, saying what is sensed and why."],
+  ["Reasonable security", "Rule 6", "Encryption in transit and at rest, access by role, backups, and logs kept for a year. The same duties go into our contracts with suppliers."],
+  ["Tell people about a breach", "Rule 7", "The Data Protection Board and everyone affected are told without delay, with a full report to the Board within 72 hours."],
+  ["Do not keep data for ever", "Rule 8", "Fixed deletion dates for each kind of data, with the one-year log the rules ask for."],
+  ["Children", "Section 9 and Rule 10", "In schools, SETU senses rooms, not pupils. No votes from children, no tracking and no profiles."],
+  ["Access, correction, deletion, complaints", "Rule 14", "A named contact in every building, and a request form on this site. We answer well inside the 90-day limit."],
+];
+const approvals = [
+  ["24 GHz room radar", "WPC equipment type approval. Licence-free band 24.00 to 24.25 GHz, G.S.R. 271(E)", "Buy approved modules and file for our wall box", "Before the first site"],
+  ["Wi-Fi and Bluetooth in the wall box", "WPC equipment type approval", "Use pre-approved radio modules", "Before the first site"],
+  ["Gateway and 4G router", "TEC certification (MTCTE)", "Buy certified units, do not build our own", "Before the first site"],
+  ["Power adaptors", "BIS compulsory registration", "Buy registered adaptors only", "Before the first site"],
+  ["Our own wall box and panel box", "IS 302 and the BIS appliance orders of 2026", "Confirm scope with BIS, then test at an accredited lab", "Before we sell in volume"],
+  ["Work inside the switchboard", "CEA safety regulations 2023, regulation 31", "A State-licensed electrical contractor and a certified supervisor do it, then test and sign", "Every site"],
+  ["Fresh-air fans", "National Building Code 2016, fire and life safety", "Stop on the fire alarm. No damper or fire door is touched", "Every site"],
+  ["Connected devices on SIM cards", "DoT rules for M2M services, June 2026", "Confirm with DoT whether our model needs the authorisation, and apply if it does", "Before paid service"],
+  ["Cyber incidents", "CERT-In directions, April 2022", "Report within 6 hours, keep logs for 180 days in India", "From the first site"],
+  ["Old boards and batteries", "E-Waste Rules 2022", "Register as a producer and take equipment back", "Before we sell in volume"],
+];
+---
+<Base title="Privacy, safety and approvals" description="What SETU senses, what never leaves the building, how it is designed for India's data protection rules, and the approvals it needs before the first site.">
+  <section class="section intro">
+    <div class="wrap cols">
+      <div>
+        <span class="eyebrow">Privacy, safety and approvals</span>
+        <h1>SETU knows a room is in use. It never knows by whom.</h1>
+      </div>
+      <p class="lead">No cameras, no microphones, no names on votes. Room presence stays on a controller inside the building. This page says what we collect, which rules we design for, and which approvals are still to come.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="d">
+    <div class="wrap">
+      <div class="head"><h2 id="d">What SETU handles, and where it stays</h2><p class="lead">A cabin used by one person can say something about that person, so we treat its presence data as personal data.</p></div>
+      <div class="table-wrap"><table class="data wide">
+        <thead><tr><th>Data</th><th>What it is</th><th>Where it stays</th><th>How long</th></tr></thead>
+        <tbody>{data.map((r) => <tr>{r.map((c, i) => <td>{i === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}</tbody>
+      </table></div>
+      <ul class="promises">
+        <li><h3>The building's data belongs to its owner</h3><p class="small muted">They can export it or have it deleted, during the subscription and when it ends.</p></li>
+        <li><h3>We never sell raw data</h3><p class="small muted">Not to advertisers, landlords, utilities or anyone else.</p></li>
+        <li><h3>Pooled figures need a separate yes</h3><p class="small muted">An owner can join a fleet summary for a utility or refuse. The service is the same. No names, addresses or room-level presence are in it.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="dpdp" aria-labelledby="dp">
+    <div class="wrap">
+      <div class="head"><h2 id="dp">Designed for India's data protection rules</h2><p class="lead">The Digital Personal Data Protection Rules were notified in November 2025. Most duties apply from mid-May 2027. Our first buildings start with them in place.</p></div>
+      <div class="table-wrap"><table class="data wide">
+        <thead><tr><th>Duty</th><th>Where it comes from</th><th>What SETU does</th></tr></thead>
+        <tbody>{duties.map((r) => <tr>{r.map((c, i) => <td>{i === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}</tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="section" id="approvals" aria-labelledby="ap">
+    <div class="wrap">
+      <div class="head"><h2 id="ap">Approvals and certificates, and where we stand</h2><p class="lead">SETU holds no product certificate yet, because no product has been sold. This is what each part needs, how we will get it, and by when.</p></div>
+      <div class="table-wrap"><table class="data wide">
+        <thead><tr><th>Part</th><th>Rule</th><th>Our route</th><th>When</th></tr></thead>
+        <tbody>{approvals.map((r) => <tr>{r.map((c, i) => <td>{i === 0 ? <strong>{c}</strong> : c}</td>)}</tr>)}</tbody>
+      </table></div>
+      <p class="small muted after">We track these rules ourselves and will have a lawyer and an accredited lab confirm them before the first paid site.</p>
+    </div>
+  </section>
+
+  <section class="section" id="notice" aria-labelledby="n">
+    <div class="wrap twocol">
+      <h2 id="n">Privacy notice for this website</h2>
+      <div class="notice">
+        <p class="body"><strong>What we collect.</strong> Only what you type in the assessment form: your name, organisation, building type, city, email, and, if you choose, your phone, floor area and bill.</p>
+        <p class="body"><strong>Why.</strong> To reply and prepare an estimate for that building. We do not use it for anything else, and we do not share or sell it.</p>
+        <p class="body"><strong>Where and how long.</strong> It reaches us through our website host, whose servers may be outside India. We delete it 12 months after our last contact with you, or sooner if you ask.</p>
+        <p class="body"><strong>Your choices.</strong> You can ask to see, correct or delete your details, or withdraw your consent, by sending the <a href="/contact">contact form</a> with "Privacy request" as the building type. If we do not resolve it, you can complain to the Data Protection Board of India.</p>
+        <p class="body"><strong>Everything else.</strong> This site has no advertising or tracking cookies. Your browser remembers the last city you picked. Weather and air quality come from Open-Meteo, which receives the city name. Votes on the live demo carry no name.</p>
+        <p class="cap">Last updated 23 December 2026.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: end; }
+  .twocol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); gap: var(--s7); }
+  .notice p + p { margin-top: var(--s4); }
+  .notice strong { color: var(--text); font-weight: 500; }
+  .wide td { white-space: normal; min-width: 150px; vertical-align: top; }
+  .wide strong { font-weight: 500; }
+  .promises { list-style: none; padding: 0; margin: var(--s7) 0 0; display: grid; grid-template-columns: 1.2fr 0.8fr 1.2fr; gap: var(--s6); }
+  .promises h3 { font-size: var(--t-lead); margin-bottom: var(--s2); }
+  .after { margin-top: var(--s4); }
+  @media (max-width: 860px) { .cols, .twocol, .promises { grid-template-columns: 1fr; gap: var(--s5); } }
+</style>

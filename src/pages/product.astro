@@ -4,12 +4,13 @@ import RoomConsole from "../components/RoomConsole.astro";
 import Hardware from "../components/Hardware.astro";
 import Engines from "../components/Engines.astro";
 import Behaviours from "../components/Behaviours.astro";
+import Machines from "../components/Machines.astro";
 import Icon from "../components/Icon.astro";
 const days = [
-  { d: "Day 1", t: "Find every point", b: "Sensors, meter and edge controller come online. SETU learns each AC's remote codes and maps every circuit." },
-  { d: "Days 2 to 10", t: "Nudge gently, inside the band", b: "Set points move a little within the comfort band so SETU can see how fast each room warms and cools. Nobody notices." },
-  { d: "Days 10 to 13", t: "Fit each room's model", b: "A thermal model per room and an efficiency curve per AC, checked by forecasting the next day." },
-  { d: "Day 14", t: "Write the building's data model", b: "A standard Brick model of the building is generated, and full control starts." },
+  { d: "Month 1", t: "Switchboard check", b: "Meters go on each shared machine, lights, plugs and pumps. You get a list of what wastes what, in rupees." },
+  { d: "Then", t: "Rooms and fresh air", b: "Wall boxes, radar and filtered fans are fitted floor by floor, after hours. A 5,000 m² office takes about 30 electrician days." },
+  { d: "First weeks", t: "Learn, then advise", b: "SETU learns how each room warms and how each machine draws power, and shows what it would do. Your team can say no." },
+  { d: "After that", t: "Run, and prove it", b: "Control starts one machine at a time. Every month the saving is checked against your own bill and the weather." },
 ];
 const ladder = [
   ["Planning ahead with the building model", "normal operation"],
@@ -18,20 +19,20 @@ const ladder = [
   ["Plain thermostat at 24 °C", "if the edge controller has a fault"],
 ];
 const standards = [
-  { icon: "grid", n: "OpenADR 3.0", b: "Utility grid events in and out." },
-  { icon: "building", n: "BACnet", b: "Speaks to building management systems, so a building can grow into one later without replacing anything." },
+  { icon: "grid", n: "OpenADR 3.0", b: "Designed to take utility grid events in and report back." },
+  { icon: "building", n: "BACnet", b: "Designed to talk to building management systems, so a building can grow into one later without replacing anything." },
   { icon: "report", n: "Brick data model", b: "Every sensor and device described the same way, in every building." },
-  { icon: "meter", n: "Modbus and DLMS", b: "Existing VRF systems, inverters and smart meters." },
+  { icon: "meter", n: "Modbus and DLMS", b: "Designed for the shared AC systems, inverters and smart meters already on site." },
 ];
 ---
-<Base title="Product" description="How SETU works: room sensors, a panel meter and an edge controller, six engines on one building model, and a safety layer that a person's override always beats.">
+<Base title="Product" description="How SETU works: a meter on every shared AC machine, radar presence in every room, filtered fresh air, a site controller, six engines on one building model, and a safety layer that a person's override always beats.">
   <section class="section intro">
     <div class="wrap cols">
       <div>
         <span class="eyebrow">Product</span>
         <h1>A building management system for buildings that never had one</h1>
       </div>
-      <p class="lead">Split ACs, ceiling fans, a single meter and a caretaker. That describes most of India's offices, bank branches, hostels, schools and clinics. SETU is built for exactly that, at around a tenth of the cost of a conventional building management retrofit.</p>
+      <p class="lead">Split or shared ACs, ceiling fans, a single meter and a caretaker. That describes most of India's offices, bank branches, hostels, schools and clinics. SETU is built for exactly that, for ₹12 per m² a month with nothing upfront.</p>
     </div>
   </section>
 
@@ -42,16 +43,23 @@ const standards = [
     </div>
   </section>
 
+  <section class="section" id="machines" aria-labelledby="mc">
+    <div class="wrap twocol">
+      <div><h2 id="mc">Sense every room. Decide by machine.</h2><p class="body">Seven shared machines and four small ACs cool the 40 rooms of our reference office. SETU adds up what the rooms on each machine need, then runs that machine at a load where it is efficient, stores a little cooling in the rooms, and rests it. The bars are a full simulated year.</p></div>
+      <Machines />
+    </div>
+  </section>
+
   <section class="section" id="hardware" aria-labelledby="hw">
     <div class="wrap">
-      <div class="head"><h2 id="hw">What we install</h2><p class="lead">About ₹180 per m² installed, against ₹1,000 to ₹2,000 per m² for a conventional building management retrofit.</p></div>
+      <div class="head"><h2 id="hw">What we install</h2><p class="lead">Everything below is inside the subscription, including filters, repairs and replacements. You do not buy a kit.</p></div>
       <Hardware />
     </div>
   </section>
 
   <section class="section" aria-labelledby="cm">
     <div class="wrap">
-      <div class="head"><h2 id="cm">It sets itself up in 14 days</h2><p class="lead">No engineer on site after installation day. This is what makes SETU affordable at the scale of thousands of small buildings.</p></div>
+      <div class="head"><h2 id="cm">Meters first, control last</h2><p class="lead">Nothing is switched until you have seen a month of readings. If the numbers do not hold up, you stop there.</p></div>
       <ol class="timeline">
         {days.map((d) => <li><span class="num cap">{d.d}</span><h3>{d.t}</h3><p class="small muted">{d.b}</p></li>)}
       </ol>
@@ -71,7 +79,7 @@ const standards = [
         <h2 id="sf">Safe by design</h2>
         <p class="body">A safety layer checks every command against the comfort band, equipment limits and the 24 °C rule before it reaches a device. If something fails, SETU steps down a ladder. It never fails to off.</p>
         <ul class="privacy small">
-          <li><Icon name="radar" size={20} /><span><strong>No cameras.</strong> Presence comes from radar, which sees that someone is there, not who.</span></li>
+          <li><Icon name="radar" size={20} /><span><strong>No cameras.</strong> Radar sees that a room is in use. It cannot tell who is there. <a href="/privacy">Privacy, safety and approvals</a></span></li>
           <li><Icon name="wifi" size={20} /><span><strong>Works offline.</strong> Control runs on site and stores 30 days of data if the internet drops.</span></li>
           <li><Icon name="shield" size={20} /><span><strong>People win.</strong> A person's override always beats the automation, and teaches the room.</span></li>
         </ul>

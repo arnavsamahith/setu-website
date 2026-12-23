@@ -1,8 +1,8 @@
 // "What SETU would do today in your city": shared by the landing page and /live.
-// Rules are the same numbers as setu_sim config/assumptions.yaml.
+// Rules are the same numbers as the model's config/assumptions.yaml.
 import DAILY from "../data/daily_savings_office.json";
 export const TODAY_RULES = {
-  setpointMin: 24, setpointMax: 28, fanFirstAbove: 24, co2Limit: 1000, pm25Limit: 60,
+  setpointMin: 24, setpointMax: 28, co2Limit: 1000, pm25Limit: 60,
   imacSlope: 0.28, imacIntercept: 17.87, half: 3.5,
   precool: [[0, 0], [32, -0.5], [36, -1.0], [40, -1.5]] as [number, number][],
   precoolWindow: "16:00 to 17:00", workHours: [9, 19] as [number, number],

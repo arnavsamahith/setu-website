@@ -1,17 +1,17 @@
 ---
 const items = [
   { name: "One-tap comfort votes", body: "Hot, OK or cold, from a QR code or WhatsApp. In shared rooms the target moves at most 0.25 °C a day, and a comfort budget means votes move cooling between rooms instead of adding more.", live: true },
-  { name: "Night flushing", body: "Fans pull in cool night air in the hours before opening, when outdoors is at least 2 °C cooler, so ACs start the day with less work.", live: true },
+  { name: "Night flushing", body: "Filtered fans pull in cool night air in the hours before opening, when outdoors is at least 2 °C cooler, so ACs start the day with less work.", live: true },
   { name: "24 °C default, 20 to 28 °C range", body: "Follows India's AC rule. SETU never sets an AC below 24 °C or above 28 °C, and falls back to 24 °C if anything fails.", live: true },
   { name: "Pre-cooling sized to the forecast", body: "Before the evening peak SETU pre-cools only as much as the day needs: none below 32 °C outside, up to 1.5 °C on days above 40 °C.", live: true },
-  { name: "Smog-aware fresh air", body: "When outdoor PM2.5 is above 60, SETU stops bringing in outside air and lets purifiers recirculate instead.", live: false },
+  { name: "Smog-aware fresh air", body: "When outdoor PM2.5 is above 60, SETU cuts outside air to the minimum. The filters in the fresh-air fans handle the rest.", live: false },
   { name: "Planning ahead", body: "Plans the next 12 to 24 hours of settings from the building model and the weather forecast, and re-plans every 15 minutes.", live: false },
 ];
 ---
 <ul class="beh">
   {items.map((i) => (
     <li>
-      <div class="top"><h3>{i.name}</h3><span class={`status ${i.live ? "status-live" : "status-next"}`}>{i.live ? "Live" : "Coming next"}</span></div>
+      <div class="top"><h3>{i.name}</h3><span class={`status ${i.live ? "status-live" : "status-next"}`}>{i.live ? "In the model" : "Coming next"}</span></div>
       <p class="small muted">{i.body}</p>
     </li>
   ))}

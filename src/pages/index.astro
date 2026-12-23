@@ -11,21 +11,23 @@ import Behaviours from "../components/Behaviours.astro";
 import Estimator from "../components/Estimator.astro";
 import Products from "../components/Products.astro";
 import TodayCity from "../components/TodayCity.astro";
+import Impact from "../components/Impact.astro";
+import Machines from "../components/Machines.astro";
 ---
-<Base title="SETU" description="SETU cuts the electricity bill of everyday Indian buildings by about a fifth while keeping every room comfortable. It fits existing ACs, fans and pumps and pays back in 8 to 15 months.">
+<Base title="SETU" description="Pay ₹12 per m² a month, save about ₹25, with nothing upfront. SETU stops everyday Indian buildings from cooling, lighting and powering empty rooms, and keeps people comfortable.">
   <TodayCity />
   <section class="hero">
     <div class="wrap">
       <div class="hero-grid">
         <div>
           <span class="eyebrow">For offices, bank branches, hostels and schools</span>
-          <h2 class="display">Cut your building's electricity bill by a fifth. Keep every room comfortable.</h2>
+          <h2 class="display">Pay ₹12. Save ₹25. Every m², every month.</h2>
         </div>
         <div class="side">
-          <p class="lead">SETU fits the ACs, fans and pumps you already have, learns your building in two weeks, and pays for itself in 8 to 15 months, depending on the kit.</p>
+          <p class="lead">SETU finds the electricity your building spends on empty rooms and stops it, using the ACs, lights and pumps you already have. Nothing upfront, and people stay comfortable. Figures are from our full-year model of a 5,000 m² office in New Delhi.</p>
           <div class="actions">
             <a href="/contact" class="btn btn-primary">Book a building assessment</a>
-            <a href="#day" class="textlink">See it run a day</a>
+            <a href="#impact" class="textlink">See where the ₹25 comes from</a>
           </div>
         </div>
       </div>
@@ -35,6 +37,7 @@ import TodayCity from "../components/TodayCity.astro";
       </div>
     </div>
   </section>
+  <Impact />
   <Evidence />
   <DayStory />
 
@@ -45,9 +48,21 @@ import TodayCity from "../components/TodayCity.astro";
           <span class="eyebrow">Inside one room</span>
           <h2 id="room-title">Every room gets its own comfort band</h2>
         </div>
-        <p class="lead">A fixed 24 °C wastes cooling on mild days and empty rooms. SETU works out what people in each room will find comfortable, uses fans first, and only then the AC. This is the real decision log for one open-office room on a spring day in Delhi. Drag across the chart.</p>
+        <p class="lead">A fixed 24 °C wastes cooling on mild days and empty rooms. SETU works out what people in each room will find comfortable, then runs the machine that cools it at its most efficient. This is the decision log of our model for one open-office room on a spring day in Delhi. Drag across the chart.</p>
       </div>
       <div class="reveal"><RoomConsole /></div>
+    </div>
+  </section>
+
+  <section class="section" id="machines" aria-labelledby="mach-title">
+    <div class="wrap mach-grid">
+      <div>
+        <span class="eyebrow">The part others miss</span>
+        <h2 id="mach-title">Rooms feel it. Machines pay for it.</h2>
+        <p class="lead">One outdoor machine usually cools five or six rooms. Turning one room off saves little if the machine keeps idling for the rest. So SETU senses every room, and decides machine by machine: run it at an efficient load, or leave it off.</p>
+        <p class="body">Each shared machine gets its own meter, which is how the meeting-room machine gets caught. The same meter finds dirty coils and low gas.</p>
+      </div>
+      <Machines />
     </div>
   </section>
 
@@ -55,8 +70,8 @@ import TodayCity from "../components/TodayCity.astro";
     <div class="wrap">
       <div class="head">
         <span class="eyebrow">What we install</span>
-        <h2 id="install-title">Two technicians, one day. No rewiring of your ACs. No cameras.</h2>
-        <p class="lead">SETU works with the split ACs, fans and switchboards already in the building. Fitting happens after hours, so nobody's work stops.</p>
+        <h2 id="install-title">It starts at the switchboard. No cameras, and your ACs stay as they are.</h2>
+        <p class="lead">A 30-day switchboard check comes first: meters go on, and you see where the electricity goes before anything is controlled. The rest is fitted floor by floor after hours, about 30 electrician days for a 5,000 m² office, by a licensed electrical contractor.</p>
       </div>
       <Hardware />
     </div>
@@ -99,8 +114,8 @@ import TodayCity from "../components/TodayCity.astro";
   <section class="section" id="plans" aria-labelledby="plans-title">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">Three ways in</span>
-        <h2 id="plans-title">Start with your bills. Grow into the grid.</h2>
+        <span class="eyebrow">How to start</span>
+        <h2 id="plans-title">Look first. Subscribe only if the numbers hold.</h2>
       </div>
       <Products />
     </div>
@@ -124,6 +139,9 @@ import TodayCity from "../components/TodayCity.astro";
   .actions { display: flex; align-items: center; gap: var(--s5); margin-top: var(--s5); flex-wrap: wrap; }
   .hint { margin-top: var(--s2); }
   .split { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: end; }
+  .mach-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s7); align-items: center; }
+  .mach-grid .lead { margin: var(--s4) 0 var(--s3); }
+  @media (max-width: 960px) { .mach-grid { grid-template-columns: 1fr; } }
   .closing { background: rgb(var(--leaf) / 0.06); }
   .closing-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: end; }
   .closing-grid .body { margin-bottom: var(--s5); }

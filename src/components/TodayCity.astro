@@ -54,6 +54,8 @@ const cards = [
 
     <p class="tc-verdict" data-tc-verdict><span class="skeleton" style="display:block;height:24px;width:60%"></span></p>
 
+    <p class="tc-price" data-tc-price></p>
+
     <h2 class="tc-sub">How SETU gets there today</h2>
     <ol class="tc-cards">
       {cards.map((c, i) => (
@@ -74,6 +76,9 @@ const cards = [
 
 <script>
   import { getToday, savingsFor, fmtChecked, REF_M2, TODAY_RULES as R, type Today } from "../scripts/today";
+
+  import N from "../data/numbers.json";
+  const I = (N as any).impact;
 
   const root = document.querySelector<HTMLElement>("[data-today-home]");
   if (root) {
@@ -104,6 +109,11 @@ const cards = [
       stat("kwh", `${inr(s.kwhSaved)}<span class="u">kWh</span>`);
       stat("co2", `${inr(s.kgCo2)}<span class="u">kg</span>`);
       stat("pct", `${s.pctLess}%`);
+      const fee = Math.max(I.pay_rs_per_m2_month * m2, I.minimum_rs_per_month), save = I.save_rs_per_m2_month * m2;
+      const money = (v: number) => (v >= 1e5 ? `₹${(v / 1e5).toFixed(2)} lakh` : `₹${inr(Math.round(v / 100) * 100)}`);
+      $("[data-tc-price]").innerHTML = save > fee
+        ? `<strong>SETU costs this office ${money(fee)} a month, with nothing upfront.</strong> <span>Over a simulated year in New Delhi its bill falls by about ${money(save)} a month.</span>`
+        : `<strong>Our smallest plan is ${money(fee)} a month.</strong> <span>An office this small saves about ${money(save)} a month, so start with the free bill check.</span>`;
       $("[data-tc-note]").textContent =
         `Model estimate for a ${inr(m2)} m² office on a working day with today's forecast high of ${f1(t.todayMax)} °C, from our full-year runs in four Indian cities. Energy charge only.` +
         (t.weekend ? " Today is a weekend, so these are the figures on a working day with this weather." : "");
@@ -113,7 +123,7 @@ const cards = [
       const day = t.todayMax >= 32 ? `A hot day, ${Math.round(t.todayMax)} °C at its peak` : t.todayMax >= 28 ? `A warm day, ${Math.round(t.todayMax)} °C at its peak` : `A mild day, ${Math.round(t.todayMax)} °C at its peak`;
       const air = !Number.isFinite(t.pmNow) ? "" : t.smog ? " and smoggy air" : " and clean air";
       const a1 = t.precool < 0 ? `pre-cools rooms by ${Math.abs(t.precool)} °C before the evening peak` : "skips pre-cooling";
-      const a2 = !Number.isFinite(t.pmNow) ? "ventilates on CO2 alone" : t.smog ? "keeps outdoor air out and runs purifiers" : "lets fresh air in whenever CO2 rises";
+      const a2 = !Number.isFinite(t.pmNow) ? "ventilates on CO2 alone" : t.smog ? "holds outdoor air to the minimum, through its filters" : "lets fresh air in whenever CO2 rises";
       return `<strong>${day}${air}.</strong> <span>SETU ${a1}${a2.includes(" and ") ? ", " : " and "}${a2}.</span>`;
     }
 
@@ -126,7 +136,7 @@ const cards = [
         "Each room is held inside it, not at one fixed number",
       ]);
       fill("ac", `${R.setpointMin}<span class="to">to</span>${R.setpointMax}<span class="u">°C</span>`, [
-        `Fans first whenever a room is above about ${R.fanFirstAbove} °C`,
+        "Each shared machine runs at an efficient load or stays off",
         `AC never set colder than ${R.setpointMin} °C`,
       ]);
       fill("pre", t.precool < 0 ? `−${f1(Math.abs(t.precool))}<span class="u">°C, 16:00 to 17:00</span>` : `None<span class="u">today</span>`, [
@@ -136,7 +146,7 @@ const cards = [
       if (Number.isFinite(t.pmNow)) {
         fill("air", `${Math.round(t.pmNow)}<span class="u">µg/m³ PM2.5</span>`, [
           `<span class="pill ${t.smog ? "bad" : "good"}">${t.smog ? "Above" : "Within"} the national limit of ${R.pm25Limit}</span>`,
-          t.smog ? "Free cooling and night flushing off, purifiers on recirculation" : `Fresh air when CO2 passes ${R.co2Limit.toLocaleString("en-IN")} ppm or outside is cooler`,
+          t.smog ? "Free cooling and night flushing off, minimum fresh air through fine filters" : `Fresh air when CO2 passes ${R.co2Limit.toLocaleString("en-IN")} ppm or outside is cooler`,
           ...(Number.isFinite(t.pmWorkMax) ? [`Working-hours peak today: <b>${Math.round(t.pmWorkMax)}</b> (09:00 to 19:00)`] : []),
         ], t.smog ? "bad" : "good");
       } else {
@@ -253,4 +263,6 @@ const cards = [
     .stat dd { font-size: var(--t-small); }
   }
   @media (max-width: 560px) { .tc-search { max-width: none; } }
+  .tc-price { font-size: var(--t-lead); padding: var(--s4) var(--s5); border-radius: var(--r-md); background: rgb(var(--leaf) / 0.08); margin: var(--s5) 0 var(--s6); }
+  .tc-price span { color: var(--text-2); }
 </style>

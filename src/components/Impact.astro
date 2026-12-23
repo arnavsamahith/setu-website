@@ -1,0 +1,79 @@
+---
+// The deal in one picture: 25 rupee coins per m² a month, 12 for SETU, 13 for the owner. Then where the rupees come from.
+import N from "../data/numbers.json";
+const i = (N as any).impact, w = (N as any).waste, e = (N as any).energy, m = (N as any).meeting_room_machine;
+const lakh = (v: number) => `₹${(v / 1e5).toFixed(1)} lakh`;
+const save = Math.round(i.save_rs_per_m2_month), pay = i.pay_rs_per_m2_month, keep = save - pay;
+const wasteN = Math.round((100 * w.kwh_base) / e.kwh_base), usedS = Math.round((100 * e.kwh_setu) / e.kwh_base), wasteS = Math.round((100 * w.kwh_setu) / e.kwh_base);
+const cells = (used: number, wasted: number) => Array.from({ length: 100 }, (_, k) => (k >= used ? "gone" : k >= used - wasted ? "waste" : "used"));
+---
+<section class="section impact" id="impact" aria-labelledby="impact-title">
+  <div class="wrap">
+    <div class="deal">
+      <div>
+        <span class="eyebrow">The deal, per m² a month</span>
+        <h2 id="impact-title">You pay ₹{pay}. Your bill falls by about ₹{save}. You keep the ₹{keep} between them.</h2>
+        <p class="lead">Nothing upfront. The ₹{pay} covers the kit, fitting, meters, filters, repairs and software for five years. After that the kit is yours and the software costs ₹{i.price_after_year5_rs_per_m2_month}.</p>
+      </div>
+      <svg viewBox="0 0 420 190" class="coins" role="img" aria-label={`Of ${save} rupees saved per square metre each month, ${pay} pay for SETU and ${keep} stay with the owner`}>
+        {Array.from({ length: save }, (_, k) => {
+          const mine = k >= pay, idx = mine ? k - pay : k, x = 20 + (idx % 7) * 26 + (mine ? 218 : 0), y = 58 + Math.floor(idx / 7) * 30;
+          return <g class={mine ? "mine" : "setu"}><circle cx={x} cy={y} r="11" /><text x={x} y={y + 4} text-anchor="middle">₹</text></g>;
+        })}
+        <text x="10" y="28" class="l">₹{pay} pays for SETU</text>
+        <text x="228" y="28" class="l strong">₹{keep} stays with you</text>
+        <path d="M208 14V120" class="rule" />
+        <text x="10" y="152" class="s">{lakh(i.pay_rs_yr)} a year</text>
+        <text x="10" y="176" class="s">Yearly figures are for a 5,000 m² office</text>
+        <text x="228" y="152" class="s strong">{lakh(i.keep_rs_yr)} a year</text>
+      </svg>
+    </div>
+
+    <div class="waste">
+      <div class="grids">
+        <figure>
+          <div class="hundred" aria-hidden="true">{cells(100, wasteN).map((c) => <i class={c}></i>)}</div>
+          <figcaption><strong class="num">{wasteN} units in 100</strong> serve nobody in a normal office</figcaption>
+        </figure>
+        <figure>
+          <div class="hundred" aria-hidden="true">{cells(usedS, wasteS).map((c) => <i class={c}></i>)}</div>
+          <figcaption><strong class="num">{wasteS} units</strong> with SETU, out of {usedS} used</figcaption>
+        </figure>
+      </div>
+      <div>
+        <h3>Most of the rupees come from electricity nobody was using</h3>
+        <p class="body">Empty rooms being cooled, lights and screens left on, tired machines. SETU puts a meter on every shared AC machine, and in our model of this office one machine stood out.</p>
+        <p class="body"><strong>The machine that cools the meeting rooms spent {m.share_for_empty_rooms_base_pct}% of its electricity on empty meeting rooms, about {lakh(m.wasted_rs_yr_base)} a year.</strong> Nobody sees that on a monthly bill.</p>
+        <p class="cap">Simulated: 5,000 m² office in New Delhi, one full year. You stay ahead as long as the real saving is above {i.break_even_share_of_saving_pct}% of the simulated one. Prices before GST. Smallest plan ₹{i.minimum_rs_per_month.toLocaleString("en-IN")} a month.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .deal { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s7); align-items: center; margin-bottom: var(--s9); }
+  .deal h2 { font-size: var(--t-h1); line-height: 1.08; margin-bottom: var(--s4); }
+  .coins { width: 100%; height: auto; }
+  .coins text { font: 500 12px "Inter Variable", sans-serif; }
+  .setu circle { fill: rgb(var(--ink) / 0.06); stroke: rgb(var(--ink) / 0.35); }
+  .setu text { fill: rgb(var(--ink) / 0.6); }
+  .mine circle { fill: rgb(var(--leaf)); }
+  .mine text { fill: #fff; }
+  .coins .l { font-size: 15px; font-weight: 600; fill: rgb(var(--ink) / 0.7); }
+  .coins .s { font-size: 13px; fill: rgb(var(--ink) / 0.65); }
+  .coins .strong { fill: rgb(var(--leaf)); font-weight: 600; }
+  .rule { stroke: rgb(var(--ink) / 0.12); }
+  .waste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+  .waste .body { margin-top: var(--s3); }
+  .waste .body strong { color: var(--text); font-weight: 500; }
+  .waste .cap { margin-top: var(--s4); }
+  .grids { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5); }
+  figure { margin: 0; }
+  figcaption { margin-top: var(--s3); font-size: var(--t-small); color: var(--text-2); }
+  figcaption strong { color: var(--text); font-weight: 600; }
+  .hundred { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .hundred i { aspect-ratio: 1; border-radius: 2px; background: rgb(var(--leaf) / 0.75); }
+  .hundred .waste { display: block; background: rgb(var(--heat)); }
+  .hundred .gone { background: none; box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.14); }
+  @media (max-width: 960px) { .deal, .waste { grid-template-columns: 1fr; gap: var(--s5); } .deal { margin-bottom: var(--s8); } .deal h2 { font-size: var(--t-h2); } }
+</style>

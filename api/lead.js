@@ -8,8 +8,9 @@ export default async function handler(req, res) {
     at: new Date().toISOString(),
     name: clean(b.name), org: clean(b.org), type: clean(b.type, 60), city: clean(b.city, 80),
     area: clean(b.area, 12), bill: clean(b.bill, 14), email: clean(b.email, 120), phone: clean(b.phone, 30),
+    consent: b.consent === "yes" ? "privacy notice of 2026-12-23" : "",
   };
-  if (!lead.name || !lead.org || !lead.type || !lead.city || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) {
+  if (!lead.name || !lead.org || !lead.type || !lead.city || !lead.consent || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) {
     return res.status(400).json({ ok: false, error: "missing fields" });
   }
   console.log("SETU_LEAD", JSON.stringify(lead));

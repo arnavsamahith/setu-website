@@ -4,8 +4,8 @@ import Logo from "../../components/Logo.astro";
 const title = "SETU Live | a working building you can run";
 const description = "Run SETU on a simulated 40-room office in New Delhi with real weather: facility manager, owner, occupant and grid views, a lab for four building types and four cities, and a live sensor node.";
 const views = [
-  { id: "fm", label: "Facility manager", sub: "Floor, rooms, work orders" },
-  { id: "owner", label: "Owner", sub: "Bill, payback, proof" },
+  { id: "fm", label: "Facility manager", sub: "Machines, rooms, work orders" },
+  { id: "owner", label: "Owner", sub: "Bill, price, proof" },
   { id: "occupant", label: "Occupant", sub: "Comfort votes from a phone" },
   { id: "grid", label: "Grid desk", sub: "Send a DISCOM event" },
   { id: "lab", label: "Lab", sub: "4 building types, 4 cities" },
@@ -68,6 +68,10 @@ const views = [
       <!-- Facility manager -->
       <section class="view" data-panel="fm" hidden>
         <div class="kpis" data-fm-kpis></div>
+        <div class="panel pad">
+          <div class="row-between"><h3>AC machines now</h3><span class="cap">One machine cools several rooms. SETU decides here.</span></div>
+          <div class="machines" data-machines></div>
+        </div>
         <div class="fm-grid">
           <div class="panel pad">
             <div class="row-between"><h3>All 40 rooms</h3><span class="cap" data-fm-legend></span></div>
@@ -83,7 +87,7 @@ const views = [
           <div class="panel pad room" data-room-detail></div>
         </div>
         <div class="panel pad">
-          <div class="row-between"><h3>Work orders this year (fault finder)</h3><span class="cap">AC power compared with what a clean unit should draw. 6% extra for 3 days raises an order.</span></div>
+          <div class="row-between"><h3>Faults found by the machine meters</h3><span class="cap" data-wo-note></span></div>
           <div class="table-wrap"><table class="data" data-wo></table></div>
         </div>
       </section>
@@ -98,12 +102,9 @@ const views = [
             <div data-bills class="chart"></div>
           </div>
           <div class="panel pad">
-            <h3>When the kit pays for itself</h3>
-            <p class="cap">Savings counted month by month, minus the yearly software fee.</p>
-            <div class="seg" role="group" aria-label="Kit price" data-kit>
-              <button data-kitprice="180" aria-pressed="true">Kit ₹180/m²</button>
-              <button data-kitprice="400" aria-pressed="false">Full kit ₹400/m²</button>
-            </div>
+            <h3>What you pay, what you keep</h3>
+            <p class="cap">₹12 per m² a month, nothing upfront. Move the slider to test a year in which SETU saves less than the model says.</p>
+            <label class="field">Real saving, as a share of the simulated one <span class="num" data-real-l>100%</span><input type="range" min="40" max="110" step="5" value="100" data-real /></label>
             <div data-payback class="chart"></div>
           </div>
         </div>
@@ -133,7 +134,7 @@ const views = [
           </div>
           <div class="panel pad">
             <h3>Vote from your own phone</h3>
-            <p class="body">Scan the code. Your vote reaches this room over MQTT within a second or two. Votes are pooled for the room; with 10 or more, SETU moves the room's target by 0.25 °C a day (at most 1 °C warmer or 0.5 °C cooler), always inside the IMAC band.</p>
+            <p class="body">Scan the code. No name or number is asked for or kept. Your vote reaches this room over MQTT within a second or two. Votes are pooled for the room; with 10 or more, SETU moves the room's target by 0.25 °C a day (at most 1 °C warmer or 0.5 °C cooler), always inside the IMAC band.</p>
             <div class="qr-row">
               <canvas data-qr width="176" height="176" aria-label="QR code to the vote page"></canvas>
               <div>
@@ -157,14 +158,14 @@ const views = [
             <h3>Building load on the hottest weekday</h3>
             <button class="btn btn-primary btn-sm" data-send-event>Send grid event, 17:00 to 19:00</button>
           </div>
-          <p class="cap" data-grid-note>Press the button to play the DISCOM. SETU rests a quarter of the AC rooms in each 15-minute slot, in rotation, and stops if a room leaves its comfort band.</p>
+          <p class="cap" data-grid-note>Press the button to play the DISCOM. SETU rests a quarter of the AC machines in each 15-minute slot, in rotation.</p>
           <div data-gridchart class="chart"></div>
           <div class="rest" data-rest></div>
         </div>
         <div class="two">
           <div class="panel pad">
             <h3>The event message SETU receives</h3>
-            <p class="cap">OpenADR 2.0b event, the standard used in the automated demand-response pilot in Delhi. Shown after you send an event.</p>
+            <p class="cap">An OpenADR 2.0b style event. Shown after you send an event.</p>
             <pre class="payload" data-payload>No event sent yet.</pre>
           </div>
           <div class="panel pad">
@@ -196,7 +197,6 @@ const views = [
           </div>
         </div>
         <div class="kpis" data-lab-kpis></div>
-        <p class="cap" data-lab-kit></p>
         <div class="panel pad"><div class="table-wrap"><table class="data" data-lab-table></table></div><p class="cap" data-lab-note></p></div>
       </section>
 
@@ -229,7 +229,7 @@ const views = [
           </div>
           <div class="panel pad">
             <h3>What SETU sends back</h3>
-            <p class="cap">Room rules in the browser: presence with a hold time, IMAC band, fan first, 24 to 28 °C set points, fresh air above 1,000 ppm, fault check on the AC current.</p>
+            <p class="cap">Room rules in the browser: presence with a hold time, IMAC band, 24 to 28 °C set points, fresh air above 1,000 ppm, fault check on the AC current. This demo cabin has its own small AC and a ceiling fan that SETU may use.</p>
             <div class="command" data-command></div>
             <ol class="feed cap" data-dev-log></ol>
           </div>
@@ -256,6 +256,14 @@ const views = [
 </html>
 
 <style is:global>
+  .machines { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s2); margin-top: var(--s3); }
+  .machines .m { border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s2) var(--s3); display: grid; gap: 2px; font-size: var(--t-cap); }
+  .machines .m b { font-size: var(--t-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .machines .m .track { height: 4px; border-radius: 2px; background: rgb(var(--ink) / 0.1); overflow: hidden; }
+  .machines .m .track i { display: block; height: 100%; background: rgb(var(--leaf)); }
+  .machines .m.waste { border-color: rgb(var(--heat) / 0.5); background: rgb(var(--heat) / 0.08); }
+  .machines .m.waste .track i { background: rgb(var(--heat)); }
+
   body.live { min-height: 100vh; }
   .live [hidden] { display: none !important; }
   .live .view > *, .live .two > *, .live .fm-grid > *, .live .stage > * { min-width: 0; }

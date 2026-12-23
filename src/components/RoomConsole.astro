@@ -66,7 +66,7 @@ const list = [named[0], named[1], named[2], named[30], named[31], named[36]];
           <div><dt>Feels like</dt><dd class="num" data-r="felt">0</dd></div>
           <div><dt>CO₂</dt><dd class="num" data-r="co2">0</dd></div>
           <div><dt>People</dt><dd class="num" data-r="ppl">0</dd></div>
-          <div><dt>Ceiling fans</dt><dd class="num" data-r="fan">0</dd></div>
+          <div><dt>Fresh air</dt><dd class="num" data-r="ach">0</dd></div>
           <div><dt>Air conditioner</dt><dd class="num" data-r="ac">0</dd></div>
         </dl>
         <div class="decision" aria-live="polite">
@@ -135,7 +135,7 @@ const list = [named[0], named[1], named[2], named[30], named[31], named[36]];
 
 <script>
   import room from "../data/room_day_office_delhi.json";
-  type F = { t: string; out: number; air: number; felt: number; lo: number; hi: number; ppl: number; co2: number; fan: number; target: number | null; kw: number; ac: number; mode: string; flush: boolean; inBand: boolean; co2ok: boolean };
+  type F = { t: string; out: number; air: number; felt: number; lo: number; hi: number; ppl: number; co2: number; ach: number; vent: number; target: number | null; kw: number; ac: number; mode: string; flush: boolean; inBand: boolean; co2ok: boolean };
   const S = room.setu.frames as F[], N = room.normal.frames as F[];
   document.querySelectorAll<HTMLElement>("[data-console]").forEach((root) => {
     const chart = root.querySelector<SVGSVGElement>("[data-chart]")!;
@@ -194,14 +194,14 @@ const list = [named[0], named[1], named[2], named[30], named[31], named[36]];
       if (f.flush) return "Night flushing: the fresh-air fan is on because outdoor air is at least 2 °C cooler. The AC stays off.";
       switch (true) {
         case f.mode.startsWith("Closed"): return prev && prev.ppl > 0 ? "Everyone has left. AC, lights and plug loads are switched off." : "Building closed. Only standby loads are on.";
-        case f.mode.startsWith("Occupancy hold"): return "People just left. SETU holds the settings for a few minutes in case they come back, then sets the room back.";
+        case f.mode.startsWith("Occupancy hold"): return "People just left. SETU holds the settings for 15 minutes in case they come back, then sets the room back.";
         case f.mode.startsWith("Empty"): return `Room empty. The AC is eased to 28 °C and cycles off, so the room can drift up to ${deg(f.target ?? f.hi)}. It recovers when radar sees someone.`;
       }
       const parts: string[] = [];
-      if (f.fan > 0 && f.ac < 0.5) parts.push(`Fans at speed ${f.fan} make ${deg(f.air)} feel like ${deg(f.felt)}, inside the comfort band, so the AC stays off.`);
+      if (f.ac < 0.02) parts.push(`${deg(f.felt)} is inside the comfort band, ${f.lo.toFixed(1)} to ${f.hi.toFixed(1)} °C, so the machine that serves this room stays off.`);
       else if (f.target != null) parts.push(`AC holding ${Math.min(28, Math.max(24, f.target)).toFixed(1)} °C instead of 24 °C. The comfort band right now is ${f.lo.toFixed(1)} to ${f.hi.toFixed(1)} °C.`);
-      if (f.co2 > 850) parts.push(`More fresh air: CO₂ is ${f.co2} ppm with ${f.ppl} people in the room.`);
-      if (f.price > 8) parts.push("Peak tariff: comfort is carried by fans where possible.");
+      if (f.vent > 0.005) parts.push(`Fresh-air fan on: CO₂ is ${f.co2} ppm with ${f.ppl} people in the room.`);
+      if (f.price > 8) parts.push("Evening peak price: the machine runs only if a room needs it.");
       return parts.join(" ") || "Holding the room in its comfort band.";
     }
     function render() {
@@ -219,7 +219,7 @@ const list = [named[0], named[1], named[2], named[30], named[31], named[36]];
       r("felt").textContent = deg(f.felt);
       r("co2").textContent = `${f.co2} ppm`;
       r("ppl").textContent = String(f.ppl);
-      r("fan").textContent = f.fan ? `Speed ${f.fan}` : "Off";
+      r("ach").textContent = f.vent > 0.005 ? "Fan on" : "Fan off";
       r("ac").textContent = f.ac > 0.3 ? `${f.ac.toFixed(1)} kW` : "Off";
       if (!overrideUntil) decision.textContent = explain(f, idx);
     }

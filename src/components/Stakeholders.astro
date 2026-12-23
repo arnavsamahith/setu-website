@@ -5,6 +5,8 @@ import matrix from "../data/matrix_4x4.json";
 import fleet from "../data/fleet_100_buildings.json";
 import room from "../data/room_day_office_delhi.json";
 import summary from "../data/summary.json";
+import numbers from "../data/numbers.json";
+import live from "../data/live_office_delhi.json";
 
 const zones = (floor as any).zones as any[];
 const occupied = zones.filter((z) => z.ppl > 0);
@@ -13,9 +15,8 @@ const co2ok = zones.filter((z) => z.co2ok).length;
 const kSetu = zones.reduce((a, z) => a + z.kwhSetu, 0), kBase = zones.reduce((a, z) => a + z.kwhBase, 0);
 const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
 const billBaseM = o.bill_base_rs / 12, billSetuM = o.bill_setu_rs / 12;
-const netMonthly = (o.base_rs_saved_yr - o.saas_rs_yr) / 12;
-const month = 5;
-const recovered = Math.min(o.capex_rs, netMonthly * month);
+const imp = (numbers as any).impact;
+const feeM = imp.pay_rs_yr / 12, keepM = billBaseM - billSetuM - feeM;
 const lakh = (v: number) => `₹${(v / 1e5).toFixed(1)} L`;
 const flex = (fleet as any[])[0];
 const dr = (summary as any).dr_event;
@@ -25,10 +26,17 @@ const roomSave = 1 - (room as any).setu.metrics.kwh / (room as any).normal.metri
 const typeName: Record<string, string> = { open_office: "Open office", meeting_room: "Meeting room", cabin: "Cabin" };
 const counters: Record<string, number> = {};
 const named = zones.map((z) => { counters[z.type] = (counters[z.type] ?? 0) + 1; return { ...z, name: `${typeName[z.type]} ${counters[z.type]}` }; });
-const W = (orders as any[]).map((w) => ({ ...w, room: named[w.zone]?.name ?? `Room ${w.zone}` }));
+const machineName = (s: string) => s.replace(/^VRF-(\d) (.*)$/, "Machine $1, $2").replace("Splits, ", "Small AC, ");
+// four of the faults from the 12-year fault test, the costliest first
+const W = (orders as any[]).filter((w) => w.day_raised != null).sort((a, b) => b.rs_per_month - a.rs_per_month).slice(0, 4).map((w) => ({ ...w, room: machineName(w.machine) }));
+const ft = (summary as any).fault_test;
+const machines = ((live as any).machines as any[]).filter((m) => m.kind === "vrf").map((m) => {
+  const used = m.rooms.filter((r: number) => named[r].ppl > 0).length;
+  return { name: machineName(m.name), used, total: m.rooms.length };
+});
 const people = [
   { key: "fm", role: "Facility manager", who: "Runs the building day to day, often without an engineering degree.", action: "Fix the top work order first.", device: "Laptop" },
-  { key: "owner", role: "Owner or finance lead", who: "Pays the bill and signs off the spend.", action: "Download the savings report for the bank or the ESG audit.", device: "Tablet" },
+  { key: "owner", role: "Owner or finance lead", who: "Pays the bill and decides on the subscription.", action: "Check the saving against the bill, then download the report.", device: "Tablet" },
   { key: "occ", role: "People in the building", who: "Staff, students, customers. No app needed: WhatsApp or a QR code.", action: "One tap, and the room listens.", device: "Phone" },
   { key: "grid", role: "Utility or aggregator", who: "Needs load it can count on in the evening peak.", action: "Dispatch flexibility like a power plant.", device: "Grid desk" },
 ];
@@ -63,7 +71,7 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
                 <div class="kpis">
                   <div><strong class="num">{Math.round(kSetu).toLocaleString("en-IN")} kWh</strong><span>rooms so far today, {Math.round((1 - kSetu / kBase) * 100)}% below normal</span></div>
                   <div><strong class="num">{inBand}/{occupied.length}</strong><span>occupied rooms in comfort band</span></div>
-                  <div><strong class="num">{co2ok}/{zones.length}</strong><span>rooms with healthy air</span></div>
+                  <div><strong class="num">{co2ok}/{zones.length}</strong><span>rooms with CO₂ under 1,000 ppm</span></div>
                   <div><strong class="num" data-open>{W.length}</strong><span>open work orders</span></div>
                 </div>
                 <div class="fm-body">
@@ -77,13 +85,15 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
                     <p class="roomline" data-roomline>Hover or tap a room.</p>
                   </div>
                   <div>
-                    <span class="lbl">Work orders, ranked by rupees</span>
+                    <span class="lbl">Shared AC machines now</span>
+                    <ul class="mlist">{machines.map((m) => <li class={m.used === 0 ? "idle" : ""}><span>{m.name}</span><span class="num">{m.used === 0 ? "resting, rooms empty" : `for ${m.used} of ${m.total} rooms`}</span></li>)}</ul>
+                    <span class="lbl pt">Work orders, ranked by rupees</span>
                     <ul class="orders">
-                      {W.sort((a, b) => b.rs_per_month - a.rs_per_month).map((w) => (
+                      {W.map((w) => (
                         <li data-order>
                           <div>
-                            <strong>{w.room} AC: {w.action.split(";")[0].toLowerCase()}</strong>
-                            <span class="num">{Math.round(w.efficiency_loss_pct)}% efficiency lost · ₹{w.rs_per_month.toLocaleString("en-IN")}/month · found in {w.detection_days} days</span>
+                            <strong>{w.room}: clean the coil, check the gas</strong>
+                            <span class="num">{Math.round(w.efficiency_loss_pct)}% efficiency lost · ₹{Math.round(w.rs_per_month).toLocaleString("en-IN")}/month · found in {w.detection_days} days</span>
                           </div>
                           <button class="mini" data-assign>Assign</button>
                         </li>
@@ -102,24 +112,24 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
           <div class="tablet">
             <div class="screen">
               <div class="app owner">
-                <div class="appbar"><strong>SETU</strong><span>Owner view</span><span>This month</span></div>
+                <div class="appbar"><strong>SETU</strong><span>Owner view</span><span>An average month</span></div>
                 <div class="own-grid">
                   <div class="bill">
                     <span class="lbl">Electricity bill this month</span>
                     <div class="bars">
                       <div class="bar"><span class="num">{lakh(billBaseM)}</span><i style={`height:${100}%`} class="b-base"></i><span>Without SETU</span></div>
-                      <div class="bar"><span class="num">{lakh(billSetuM)}</span><i style={`height:${(billSetuM / billBaseM) * 100}%`} class="b-setu"></i><span>Actual</span></div>
+                      <div class="bar"><span class="num">{lakh(billSetuM)}</span><i style={`height:${(billSetuM / billBaseM) * 100}%`} class="b-setu"></i><span>With SETU</span></div>
                       <div class="saved"><strong class="num">{lakh(billBaseM - billSetuM)}</strong><span>saved this month</span></div>
                     </div>
                   </div>
                   <div>
                     <span class="lbl">Energy use per m² a year</span>
                     <strong class="big num">{Math.round(o.EPI_base)} to {Math.round(o.EPI_setu)} kWh</strong>
-                    <div class="epi"><i style={`width:${(o.EPI_setu / 200) * 100}%`}></i><b style={`left:${(179 / 200) * 100}%`}></b></div>
-                    <span class="note">Tick marks the national benchmark for offices (179)</span>
-                    <span class="lbl pt">Payback, month {month} of {Math.round(o.payback_months)}</span>
-                    <div class="epi"><i style={`width:${(recovered / o.capex_rs) * 100}%`}></i></div>
-                    <span class="note num">{lakh(o.capex_rs)} invested · {lakh(recovered)} back so far</span>
+                    <div class="epi"><i style={`width:${(o.EPI_setu / 200) * 100}%`}></i><b style={`left:${(125 / 200) * 100}%`}></b></div>
+                    <span class="note">Tick marks the 2025 one-star limit for this kind of office (125)</span>
+                    <span class="lbl pt">Where this month's saving goes</span>
+                    <div class="split"><i style={`width:${(100 * feeM) / (feeM + keepM)}%`}></i><b></b></div>
+                    <span class="note num">{lakh(feeM)} pays for SETU · <strong>{lakh(keepM)} stays with you</strong></span>
                     <div class="pair">
                       <div><strong class="num">{Math.round(o.tCO2_saved)} t</strong><span>CO₂ avoided a year</span></div>
                       <div><strong class="num">{Math.round(o.water_kL_saved)} kL</strong><span>water saved a year</span></div>
@@ -147,9 +157,9 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
                 </div>
                 <div class="state num">
                   <span>{nowF.air.toFixed(1)} °C · CO₂ {nowF.co2} ppm</span>
-                  <span>Air quality good · AC at {nowF.target?.toFixed(1) ?? "off"} °C</span>
+                  <span>Air is fresh · AC {nowF.target ? `at ${Math.min(28, nowF.target).toFixed(1)} °C` : "off"}</span>
                 </div>
-                <p class="reply" data-reply>Your vote is pooled with others over the week. The room learns, at most 0.25 °C a day.</p>
+                <p class="reply" data-reply>Your vote carries no name. It is pooled with others over the week, and the room moves at most 0.25 °C a day.</p>
                 <div class="nudge">This room used {Math.round(roomSave * 100)}% less electricity than a normal building today.</div>
               </div>
             </div>
@@ -177,15 +187,15 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
                   </div>
                   <div class="g-side">
                     <strong class="big num">{flex.P10.toFixed(1)} MW</strong>
-                    <span class="note">firm flexibility at 17:00 on a hot weekday, exceeded in 9 of 10 cases (typical {flex.P50.toFixed(1)} MW)</span>
-                    <div class="req"><span>Request: shed {flex.P10.toFixed(1)} MW, 17:00 to 19:00</span></div>
+                    <span class="note">of cooling could pause for an hour at 17:00 on a hot weekday, in 9 of 10 model draws (typical {flex.P50.toFixed(1)} MW)</span>
+                    <div class="req"><span>Request: shed {flex.P10.toFixed(1)} MW, 17:00 to 18:00</span></div>
                     <button class="btn btn-primary btn-sm" data-dispatch>Dispatch via OpenADR</button>
                   </div>
                 </div>
                 <div class="g-chart">
                   <span class="lbl">Reference office on an event day, kW <i class="sw base"></i>normal building <i class="sw setu"></i>SETU <i class="sw ev"></i>SETU with event</span>
                   <svg viewBox="0 0 600 120" class="evchart" data-evchart aria-hidden="true"></svg>
-                  <span class="note" data-gnote>Event window 17:00 to 19:00. Rooms in band during events: {dr.in_band_pct_during_event.toFixed(0)}%.</span>
+                  <span class="note" data-gnote>Event window 17:00 to 19:00. Occupied room-hours in band during events: {dr.in_band_pct_during_event.toFixed(0)}%.</span>
                 </div>
               </div>
             </div>
@@ -198,6 +208,11 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
 </section>
 
 <style>
+  .mlist { list-style: none; padding: 0; margin: 0 0 var(--s3); font-size: 11px; }
+  .mlist li { display: flex; justify-content: space-between; gap: var(--s2); padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .mlist .idle { color: rgb(var(--leaf)); font-weight: 500; }
+  .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: rgb(var(--leaf)); margin: var(--s2) 0; }
+  .split i { background: rgb(var(--ink) / 0.3); }
   .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: var(--s7); align-items: center; }
   .people { display: grid; gap: var(--s2); }
   .people button {
@@ -361,6 +376,8 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
         ["Maximum demand, kW", o.max_kW_base.toFixed(0), o.max_kW_setu.toFixed(0)],
         ["Verified saving (IPMVP Option C), %", "", mv.verified_savings_pct.toFixed(1)],
         ["Uncertainty of saving, +/- % of saving (95%)", "", mv.savings_uncertainty_pct_of_savings_95ci.toFixed(1)],
+        ["SETU subscription, Rs a year", "", o.fee_rs_yr.toFixed(0)],
+        ["Kept by the owner, Rs a year", "", o.kept_rs_yr.toFixed(0)],
         ["CO2 avoided, t a year", "", o.tCO2_saved.toFixed(0)],
         ["Water saved, kL a year", "", o.water_kL_saved.toFixed(0)],
       ];

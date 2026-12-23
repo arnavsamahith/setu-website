@@ -3,10 +3,11 @@ import Base from "../layouts/Base.astro";
 import matrix from "../data/matrix_4x4.json";
 import summary from "../data/summary.json";
 import retrofit from "../data/retrofit_advisor_delhi.json";
-import features from "../data/adopted_features_before_after_delhi.json";
+import numbers from "../data/numbers.json";
 const M = matrix as any[];
 const o = M.find((r) => r.archetype === "office" && r.city === "delhi");
-const S = summary as any;
+const S = summary as any, N = numbers as any;
+const lakh = (v: number) => `₹${(v / 1e5).toFixed(1)} lakh`;
 const label: Record<string, string> = { office: "Office", bank: "Bank branch", hostel: "Hostel", school: "School", delhi: "New Delhi", mumbai: "Mumbai", ahmedabad: "Ahmedabad", bengaluru: "Bengaluru" };
 const headline = [
   ["Electricity use, kWh per m² a year", o.EPI_base.toFixed(0), o.EPI_setu.toFixed(0), `${o.EPI_cut_pct.toFixed(1)}% less`],
@@ -16,12 +17,14 @@ const headline = [
   ["Occupied hours with CO₂ under 1,000 ppm", `${o.co2_safe_pct_base.toFixed(1)}%`, `${o.co2_safe_pct_setu.toFixed(1)}%`, ""],
   ["Room-hours with equipment on and nobody there", Math.round(o.waste_h_base).toLocaleString("en-IN"), Math.round(o.waste_h_setu).toLocaleString("en-IN"), `${Math.round((1 - o.waste_h_setu / o.waste_h_base) * 100)}% fewer`],
   ["Maximum demand", `${o.max_kW_base.toFixed(0)} kW`, `${o.max_kW_setu.toFixed(0)} kW`, ""],
-  ["Money lost to AC faults, a year", `₹${Math.round(S.fdd_value.baseline.rs_lost_to_faults).toLocaleString("en-IN")}`, `₹${Math.round(S.fdd_value.setu.rs_lost_to_faults).toLocaleString("en-IN")}`, "found in 2 to 3 days"],
+  ["Wasted electricity, kWh a year", N.waste.kwh_base.toLocaleString("en-IN"), N.waste.kwh_setu.toLocaleString("en-IN"), `${N.waste.cut_pct.toFixed(0)}% less`],
+  ["Same comfort score, temperature only", o.KPI0_thermal_only_base.toFixed(2), o.KPI0_thermal_only_setu.toFixed(2), `${N.comfort.kpi0_thermal_only_gain_pct}% more`],
+  ["Grid event, average load on the ten hottest days", `${N.grid.event_kw_base.toFixed(1)} kW`, `${N.grid.event_kw_setu.toFixed(1)} kW`, `${N.grid.event_in_band_pct.toFixed(0)}% of room-hours in band`],
   ["CO₂ and water avoided, a year", "", `${o.tCO2_saved.toFixed(0)} t, ${o.water_kL_saved.toFixed(0)} kL`, ""],
-  ["Payback on the base kit", "", `${o.payback_months.toFixed(1)} months`, `₹180 per m² + ₹36 per m² a year; saves ${o.base_saving_pct.toFixed(1)}% on its own`],
+  ["SETU subscription, a year", "", lakh(o.fee_rs_yr), "₹12 per m² a month, nothing upfront"],
+  ["What the owner keeps, a year", "", lakh(o.kept_rs_yr), `${lakh(o.kept_rs_yr_after_year5)} from year 6`],
 ];
 const studies = [
-  { m: "Fans together with AC", f: "36% and 32% less compressor energy", s: "Miller 2021; Kent 2023", url: "" },
   { m: "Adaptive comfort band (IMAC) in Indian offices", f: "9% to 26% less cooling energy", s: "Sánchez-García et al.", url: "https://carbse.org/CATE2023/PaperID_1115_The_energy_saving_potential_of_using_adaptive_setpoint_temperatures_a_case_study_for_of.pdf" },
   { m: "Occupancy-led control, side by side", f: "17% to 24%", s: "Kong et al., Applied Energy 2022", url: "https://consensus.app/papers/details/8cd7fc5dc0e1572db1e32f75ec0be9c5/" },
   { m: "Occupancy-based start, stop and setback, two years", f: "6.1%", s: "Lin et al., Energies 2023", url: "https://consensus.app/papers/details/729bdb6bdb005bc2b05f006dc7828803/" },
@@ -29,7 +32,6 @@ const studies = [
   { m: "Lighting and HVAC control, 92-day A-B-A trial", f: "26% lighting energy", s: "Wu et al., Buildings 2026", url: "https://consensus.app/papers/details/dd6cbd5d3be75736bce25a6fbecf5bf2/" },
   { m: "Each 1 °C higher AC setting", f: "about 6% less AC energy", s: "Bureau of Energy Efficiency, via TERI", url: "https://teriin.org/article/indias-new-ac-set-point-rule-small-tweak-big-implications" },
 ];
-const f0 = (features as any[])[0], f1 = (features as any[])[1];
 ---
 <Base title="How we measure" description="How SETU's results are produced: a full-year model of real Indian buildings on real weather, with the same people, weather and faults with and without SETU, verified with IPMVP and ASHRAE Guideline 14 checks.">
   <section class="section intro">
@@ -52,7 +54,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     <div class="wrap">
       <div class="head">
         <h2 id="h1t">Reference office, New Delhi</h2>
-        <p class="lead">5,000 m², 40 rooms, split and VRF air conditioning, no building management system. One full year.</p>
+        <p class="lead">5,000 m², 40 rooms, seven shared AC machines and four small ones, no building management system. One full simulated year.</p>
       </div>
       <div class="table-wrap">
         <table class="data">
@@ -67,14 +69,14 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     <div class="wrap twocol">
       <div>
         <h2 id="wf">Which part of SETU saves what</h2>
-        <p class="body">Each engine is switched on in turn, on top of the ones before. Grid and Tariff saves rupees by moving load out of the peak, not units, which is why its bar is close to zero. We count load shifting only in rupees.</p>
+        <p class="body">Each step is added on top of the ones before. Shifting load to cheaper hours saves rupees rather than units, so that bar goes slightly the other way. Fresh air costs some electricity, and we count it.</p>
         <div class="seg" role="group" aria-label="Building">
           <button aria-pressed="true" data-wf="office">Office</button>
           <button aria-pressed="false" data-wf="hostel">Hostel</button>
         </div>
       </div>
       <figure class="chart-fig">
-        <svg viewBox="0 0 640 320" data-waterfall role="img" aria-label="Electricity saved by each SETU engine, in megawatt-hours a year"></svg>
+        <svg viewBox="0 0 640 320" data-waterfall role="img" aria-label="Electricity saved by each step of SETU, in megawatt-hours a year"></svg>
         <figcaption class="cap" data-wf-cap></figcaption>
       </figure>
     </div>
@@ -89,18 +91,19 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
           <div><dt>Saving in 9 of 10 runs, at least</dt><dd class="num">{S.monte_carlo.saving_pct["10%"].toFixed(1)}%</dd></div>
           <div><dt>Typical saving</dt><dd class="num">{S.monte_carlo.saving_pct["50%"].toFixed(1)}%</dd></div>
           <div><dt>Lowest of 40 runs</dt><dd class="num">{S.monte_carlo.saving_pct.min.toFixed(1)}%</dd></div>
+          <div><dt>Owner ahead after paying for SETU</dt><dd class="num">40 of 40 runs</dd></div>
         </dl>
       </div>
       <figure class="chart-fig">
         <svg viewBox="0 0 640 280" data-hist role="img" aria-label="Distribution of electricity savings across 40 runs with uncertain inputs"></svg>
-        <figcaption class="cap">Electricity saved, %, across 40 runs. Shaded: the middle 80%.</figcaption>
+        <figcaption class="cap">Electricity saved, %, across 40 runs. Shaded: the middle 80%. Lowest {S.monte_carlo.saving_pct.min.toFixed(0)}%, highest {S.monte_carlo.saving_pct.max.toFixed(0)}%.</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="section" aria-labelledby="mv">
     <div class="wrap">
-      <div class="head"><h2 id="mv">Proof a bank or auditor will accept</h2></div>
+      <div class="head"><h2 id="mv">The method a bank or auditor would use</h2></div>
       <div class="three-up">
         <div>
           <h3 class="num">{S.mv.verified_savings_pct.toFixed(1)}% <span class="muted small">± {S.mv.savings_uncertainty_pct_of_savings_95ci.toFixed(0)}% of the saving</span></h3>
@@ -112,7 +115,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
         </div>
         <div>
           <h3 class="num">{S.twin.forecast_24h_rmse_C.toFixed(2)} °C <span class="muted small">24-hour forecast error</span></h3>
-          <p class="small muted">After learning a room from {S.twin.fit_days} days of data, the building twin forecasts its temperature a day ahead within {S.twin.forecast_24h_rmse_C.toFixed(2)} °C, against {S.twin.untuned_model_24h_rmse_C.toFixed(2)} °C for a textbook model.</p>
+          <p class="small muted">After learning a room from {S.twin.fit_days} days of data, the building twin forecasts its temperature a day ahead within {S.twin.forecast_24h_rmse_C.toFixed(2)} °C, against {S.twin.untuned_model_24h_rmse_C.toFixed(2)} °C for a textbook model. Tested on simulated sensor readings.</p>
         </div>
       </div>
     </div>
@@ -122,15 +125,15 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     <div class="wrap">
       <div class="head">
         <h2 id="all">Four building types, four climates</h2>
-        <p class="lead">Select a column heading to sort. Payback is on the base kit, using the base kit's own saving; the other columns are for the full kit. Schools have fans only, so their gain is mostly healthy air, and the payback on energy alone is slow.</p>
+        <p class="lead">Select a column heading to sort. "Owner keeps" is the bill saving minus the SETU subscription. Schools have fans only, so their small bills cannot pay for SETU and they need a sponsor. Hostel prices will be confirmed after a site visit.</p>
       </div>
       <div class="table-wrap">
         <table class="data" data-sortable>
           <thead><tr>
             <th><button data-k="0">Building</button></th><th><button data-k="1">City</button></th>
             <th class="r"><button data-k="2">Electricity saved</button></th><th class="r"><button data-k="3">Bill cut</button></th>
-            <th class="r"><button data-k="4">Payback, months</button></th><th class="r"><button data-k="5">Comfortable hours</button></th>
-            <th class="r"><button data-k="6">Healthy-air hours</button></th><th class="r"><button data-k="7">Comfort per kWh</button></th>
+            <th class="r"><button data-k="4">Owner keeps a year</button></th><th class="r"><button data-k="5">Comfortable hours</button></th>
+            <th class="r"><button data-k="6">CO₂ under 1,000 ppm</button></th><th class="r"><button data-k="7">Comfort per kWh</button></th>
           </tr></thead>
           <tbody>
             {M.map((r) => (
@@ -139,7 +142,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
                 <td data-v={label[r.city]}>{label[r.city]}</td>
                 <td class="r" data-v={r.EPI_cut_pct}>{r.EPI_cut_pct.toFixed(1)}%</td>
                 <td class="r" data-v={r.bill_cut_pct}>{r.bill_cut_pct.toFixed(1)}%</td>
-                <td class="r" data-v={r.payback_months}>{r.payback_months.toFixed(0)}</td>
+                <td class="r" data-v={r.kept_rs_yr}>{r.kept_rs_yr > 0 ? lakh(r.kept_rs_yr) : "Needs a sponsor"}</td>
                 <td class="r" data-v={r.in_band_pct_setu}>{r.in_band_pct_base.toFixed(0)}% to {r.in_band_pct_setu.toFixed(0)}%</td>
                 <td class="r" data-v={r.co2_safe_pct_setu}>{r.co2_safe_pct_base.toFixed(0)}% to {r.co2_safe_pct_setu.toFixed(0)}%</td>
                 <td class="r" data-v={r.KPI0_gain_x}>{r.KPI0_gain_x.toFixed(1)} times</td>
@@ -174,7 +177,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     <div class="wrap">
       <div class="head">
         <h2 id="ev">What field studies say</h2>
-        <p class="lead">Our model is built to agree with published results from real buildings. Where a study measured a range, we stay near the bottom of it.</p>
+        <p class="lead">Our model is built to agree with published results from real buildings. Our result sits inside the ranges they measured.</p>
       </div>
       <div class="table-wrap">
         <table class="data">
@@ -193,9 +196,11 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
         <li>Rooms with only fans cannot be cooled by controls alone on the hottest days. There, SETU warns about heat and the Upgrade Advisor shows what would help.</li>
         <li>Moving load out of the evening peak saves rupees, not units. We never count it as energy saved.</li>
         <li>Smog-aware fresh air now reads live outdoor PM2.5 (Copernicus CAMS through Open-Meteo) in <a href="/live#today">SETU Live</a>, but the year-long results still assume clean outdoor air. Full planning ahead (model predictive control) is in development.</li>
-        <li>Comfort was already good in the normal building (98.4% of occupied hours in the IMAC band). SETU keeps it there while cutting electricity. Most of the gain in comfortable person-hours per kWh comes from fresh air: in our model, normal rooms get no fresh air and sit over 1,000 ppm CO2 for most of the day.</li>
-        <li>Payback depends on the kit. The base kit (sensors, meter, edge computer) saves 20.6% on its own and pays back in about 8 months in the reference office. The full kit also controls fan speed, adds fresh-air fans and talks to central AC systems; it is needed for the full 23.1%, costs about ₹400 per m² and pays back in about 15 months.</li>
-        <li>The four newest live behaviours (comfort votes, night flushing, the 24 °C rule and forecast-sized pre-cooling) moved the office result from {f0.kWh_saving_pct.toFixed(1)}% to {f1.kWh_saving_pct.toFixed(1)}% saved, and kept comfort and air quality the same or better.</li>
+        <li>Comfort was already good in the normal building ({o.in_band_pct_base.toFixed(1)}% of occupied hours in the IMAC band). SETU keeps it there while cutting electricity. Most of the {N.comfort.kpi0_gain_x} times gain in comfortable person-hours per kWh comes from fresh air: in our model, normal rooms get no managed fresh air and sit over 1,000 ppm CO₂ for most of the day. On temperature alone the gain is {N.comfort.kpi0_thermal_only_gain_pct}%.</li>
+        <li>The price assumes our estimate of what the kit costs us. Several parts still need supplier quotes. The owner stays ahead as long as the real saving is above {N.impact.break_even_share_of_saving_pct}% of the simulated one.</li>
+        <li>Clean air here means CO₂ under 1,000 ppm. The fans carry fine filters, but we have not measured dust.</li>
+        <li>The saving on computers and screens assumes half of what is left on after hours can be switched off.</li>
+        <li>SETU holds no product certificate yet. <a href="/privacy#approvals">What each part needs, and when</a>.</li>
       </ul>
     </div>
   </section>
@@ -224,7 +229,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
   import office from "../data/waterfall_office_delhi.json";
   import hostel from "../data/waterfall_hostel_delhi.json";
   import mc from "../data/monte_carlo_office_delhi.json";
-  const short: Record<string, string> = { Control: "Control", "Comfort & Health": "Comfort and Health", Diagnostics: "Fault Finder", "Grid & Tariff": "Grid and Tariff", Loads: "Pumps and heaters" };
+  const short: Record<string, string> = { People: "Rooms in use only", Comfort: "Comfort band", "Price, faults and pumps": "Price, faults, pumps", Machines: "Machine by machine", "Fresh air": "Fresh air" };
   const svg = document.querySelector<SVGSVGElement>("[data-waterfall]")!;
   const cap = document.querySelector<HTMLElement>("[data-wf-cap]")!;
   function waterfall(rows: any[], name: string) {
@@ -232,7 +237,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
     const items = [{ label: "Without SETU", v: base, start: 0, total: true }];
     let level = base;
     for (const r of rows) {
-      const key = String(r.engine_added).split(" (")[0];
+      const key = String(r.engine_added).split(":")[0];
       items.push({ label: short[key] ?? key, v: r.kWh_saved_by_step, start: level, total: false });
       level -= r.kWh_saved_by_step;
     }
@@ -258,7 +263,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
 
   const hist = document.querySelector<SVGSVGElement>("[data-hist]")!;
   const vals = (mc as any[]).map((r) => r.saving_pct).sort((a, b) => a - b);
-  const lo = 20, hi = 27.5, step = 0.5, nb = (hi - lo) / step;
+  const lo = 14, hi = 28, step = 1, nb = (hi - lo) / step;
   const bins = Array.from({ length: nb }, (_, i) => vals.filter((v) => v >= lo + i * step && v < lo + (i + 1) * step).length);
   const p10 = vals[Math.floor(0.1 * (vals.length - 1))], p90 = vals[Math.floor(0.9 * (vals.length - 1))];
   const HW = 640, HH = 280, PL = 30, PB = 28, mx = Math.max(...bins);
@@ -266,7 +271,7 @@ const f0 = (features as any[])[0], f1 = (features as any[])[1];
   const hy = (c: number) => HH - PB - (c / mx) * (HH - PB - 16);
   hist.innerHTML = `<rect x="${hx(p10)}" y="8" width="${hx(p90) - hx(p10)}" height="${HH - PB - 8}" fill="rgb(var(--leaf) / 0.08)"/>` +
     bins.map((c, i) => `<rect x="${hx(lo + i * step) + 2}" y="${hy(c)}" width="${hx(lo + step) - hx(lo) - 4}" height="${HH - PB - hy(c)}" rx="2" fill="rgb(var(--leaf))"><title>${(lo + i * step).toFixed(1)}% to ${(lo + (i + 1) * step).toFixed(1)}%: ${c} runs</title></rect>`).join("") +
-    [20, 22, 24, 26].map((v) => `<text x="${hx(v)}" y="${HH - 8}" text-anchor="middle" class="ax">${v}%</text>`).join("") +
+    [14, 16, 18, 20, 22, 24, 26, 28].map((v) => `<text x="${hx(v)}" y="${HH - 8}" text-anchor="middle" class="ax">${v}%</text>`).join("") +
     `<line x1="${PL}" x2="${HW - 10}" y1="${HH - PB}" y2="${HH - PB}" stroke="rgb(var(--ink) / 0.2)"/><style>.ax{font:12px "Inter Variable",sans-serif;fill:rgb(var(--ink) / 0.6)}</style>`;
 
   const table = document.querySelector<HTMLTableElement>("[data-sortable]");

@@ -1,14 +1,13 @@
 ---
 import matrix from "../data/matrix_4x4.json";
-import orders from "../data/fdd_work_orders_office_delhi.json";
+import N from "../data/numbers.json";
 const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
-const fullKit = Math.round((400 * o.floor_m2) / (o.rs_saved_yr - o.saas_rs_yr) * 12);
-const maxDetect = Math.max(...(orders as any[]).map((w) => w.detection_days));
+const n = N as any;
 const stats = [
-  { v: `${Math.round(o.EPI_cut_pct)}%`, l: "less electricity in a year" },
-  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: "of occupied hours in the IMAC comfort band" },
-  { v: `${Math.round(o.payback_months)} to ${fullKit} months`, l: "to pay back the kit, base to full" },
-  { v: `${maxDetect} days`, l: "to catch an AC fault, not a year" },
+  { v: `₹${(n.impact.keep_rs_yr / 1e5).toFixed(1)} lakh`, l: "a year stays with the owner of a 5,000 m² office, after paying for SETU" },
+  { v: `${Math.round(n.waste.cut_pct)}%`, l: "less wasted electricity, and about 20% less electricity in all" },
+  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: `of occupied hours in the comfort band (${o.in_band_pct_base.toFixed(1)}% before, so nobody pays for the saving in comfort)` },
+  { v: `${n.faults.found} of ${n.faults.faults}`, l: `AC faults found in ${n.faults.years} simulated years, with no false alarms` },
 ];
 const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE energy benchmarks", "ASHRAE Guideline 14", "IPMVP savings verification", "OpenADR", "BACnet and Brick"];
 ---
@@ -23,7 +22,7 @@ const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE e
       ))}
     </dl>
     <p class="note small muted">
-      Reference 5,000 m² office in New Delhi, modelled over a full year on real weather. Same weather, people and faults with and without SETU. <a href="/proof">How we measure</a>
+      Reference 5,000 m² office in New Delhi, simulated over a full year on real weather. Same weather, people and faults with and without SETU. No building has been fitted yet. <a href="/proof">How we measure</a>
     </p>
     <div class="standards small">
       <span class="muted">Built on</span>

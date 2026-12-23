@@ -10,8 +10,8 @@ import Base from "../layouts/Base.astro";
         <p class="lead">We will look at your last 12 months of electricity bills and a short checklist, and send back what SETU would save there, with the numbers behind it.</p>
         <ol class="next small" id="pilot">
           <li><strong>Within two working days</strong> we reply and ask for your bills.</li>
-          <li><strong>Within a week</strong> you get a building-specific estimate: units, rupees, payback and comfort.</li>
-          <li><strong>If it makes sense</strong>, installation takes about a day, and SETU learns the building in two weeks.</li>
+          <li><strong>Within a week</strong> you get a building-specific estimate: units, rupees, what you would keep after paying for SETU, and comfort.</li>
+          <li><strong>If it makes sense</strong>, a 30-day switchboard check shows where your electricity goes. Its price is credited back if you subscribe.</li>
         </ol>
         <p class="small muted">We are running our first installations as a pilot programme. Utilities and aggregators interested in a feeder pilot can use the same form.</p>
       </div>
@@ -25,7 +25,7 @@ import Base from "../layouts/Base.astro";
             <select class="input" name="type" required>
               <option value="">Choose one</option>
               <option>Office</option><option>Bank branch</option><option>Hostel</option><option>School or college</option>
-              <option>Clinic or hospital</option><option>Hotel</option><option>Housing society</option><option>Utility or aggregator</option><option>Other</option>
+              <option>Clinic or hospital</option><option>Hotel</option><option>Housing society</option><option>Utility or aggregator</option><option>Other</option><option>Privacy request</option>
             </select>
           </label>
           <label class="field">City<input class="input" name="city" autocomplete="address-level2" required /></label>
@@ -38,7 +38,8 @@ import Base from "../layouts/Base.astro";
           <label class="field">Email<input class="input" name="email" type="email" autocomplete="email" required /></label>
           <label class="field">Phone<input class="input" name="phone" type="tel" autocomplete="tel" /></label>
         </div>
-        <p class="err small" data-err hidden>Please fill in your name, organisation, building type, city and a valid email.</p>
+        <label class="consent small"><input type="checkbox" name="consent" value="yes" required /><span>SETU may use these details to reply and prepare my estimate, as the <a href="/privacy#notice">privacy notice</a> explains. I can withdraw this at any time.</span></label>
+        <p class="err small" data-err hidden>Please fill in your name, organisation, building type, city and a valid email, and tick the consent box.</p>
         <button class="btn btn-primary" type="submit">Send</button>
         <div class="ok" data-ok hidden role="status">
           <strong>Thank you.</strong>
@@ -49,6 +50,8 @@ import Base from "../layouts/Base.astro";
   </section>
 </Base>
 <style>
+  .consent { display: flex; gap: var(--s2); align-items: flex-start; color: var(--text-2); }
+  .consent input { margin-top: 3px; accent-color: rgb(var(--leaf)); }
   .grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: var(--s8); align-items: start; }
   h1 { margin-bottom: var(--s4); }
   .next { margin: var(--s6) 0; padding-left: var(--s5); display: grid; gap: var(--s3); color: var(--text-2); }

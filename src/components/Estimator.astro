@@ -1,9 +1,9 @@
 ---
 const types = [
-  { k: "office", name: "Office", why: "Long cooled hours and rooms that empty out during the day. Most of the saving comes from occupancy control and fans first.", area: 5000 },
-  { k: "bank", name: "Bank branch", why: "Small, busy halls and an ATM lobby cooled around the clock. Comfort improves the most here.", area: 400 },
+  { k: "office", name: "Office", why: "Long cooled hours, rooms that empty out during the day, and shared machines that keep running for them. Most of the saving comes from there.", area: 5000 },
+  { k: "bank", name: "Bank branch", why: "Small, busy halls and an ATM lobby cooled around the clock. In hot, dry cities comfort hours go up as well.", area: 400 },
   { k: "hostel", name: "Hostel", why: "Pumps, water heaters and fans are most of the bill, so SETU saves the most here by moving them to solar hours.", area: 3000 },
-  { k: "school", name: "School", why: "Fans only, so the bill is small. The gain is healthy air in classrooms and warnings on hot days.", area: 2000 },
+  { k: "school", name: "School", why: "Fans only, so the bill is too small to pay for SETU by itself. The gain is fresher classrooms, which is work for a sponsor.", area: 2000 },
 ];
 const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahmedabad"], ["bengaluru", "Bengaluru"]];
 ---
@@ -43,20 +43,19 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
   </div>
   <div class="out" aria-live="polite">
     <div class="headline">
-      <span class="cap">Electricity saved a year</span>
-      <strong class="num" data-o="pct"></strong>
+      <span class="cap" data-o="keepl">You keep, a year</span>
+      <strong class="num" data-o="keep"></strong>
       <span class="small muted num" data-o="range"></span>
-      <span class="small muted num" data-o="kit"></span>
     </div>
     <dl class="grid">
       <div><dt>Bill saved a year</dt><dd class="num" data-o="rs"></dd></div>
-      <div><dt>Payback</dt><dd class="num" data-o="payback"></dd></div>
+      <div><dt>SETU costs a year, nothing upfront</dt><dd class="num" data-o="fee"></dd></div>
+      <div><dt>Electricity saved</dt><dd class="num" data-o="pct"></dd></div>
       <div><dt>Comfortable occupied hours</dt><dd class="num" data-o="band"></dd></div>
-      <div><dt>Hours with healthy air</dt><dd class="num" data-o="co2"></dd></div>
+      <div><dt>Hours with CO₂ under 1,000 ppm</dt><dd class="num" data-o="co2"></dd></div>
       <div><dt>CO₂ avoided a year</dt><dd class="num" data-o="t"></dd></div>
-      <div><dt>Kit price, installed</dt><dd class="num" data-o="capex"></dd></div>
     </dl>
-    <p class="cap">Estimate scaled from our full-year model of this building type in this city, on real weather. Base kit ₹120 to ₹240 per m² by building type (office ₹180); full kit with fan control, fresh-air fans and central AC gateway ₹400 per m²; software from ₹15 per m² a year. Your assessment uses your own bills.</p>
+    <p class="cap">Scaled from our full-year simulation of this building type in this city, on real weather. SETU is ₹12 per m² a month for five years, at least ₹7,500 a month per site, before GST. Hostel and school prices will be confirmed after a site visit. Your assessment uses your own bills.</p>
     <a class="btn btn-primary" href="/contact">Get this for your building</a>
   </div>
 </div>
@@ -91,18 +90,20 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
 <script>
   import matrix from "../data/matrix_4x4.json";
   import mc from "../data/monte_carlo_office_delhi.json";
+  import N from "../data/numbers.json";
+  const I = (N as any).impact;
   const WHY: Record<string, string> = {};
   document.querySelectorAll<HTMLElement>("[data-est]").forEach((root) => {
     root.querySelectorAll<HTMLElement>("[data-type]").forEach((b) => (WHY[b.dataset.type!] = ""));
     const whyText: Record<string, string> = {
-      office: "Long cooled hours and rooms that empty out during the day. Most of the saving comes from occupancy control and fans first.",
-      bank: "Small, busy halls and an ATM lobby cooled around the clock. Comfort improves the most here.",
+      office: "Long cooled hours, rooms that empty out during the day, and shared machines that keep running for them. Most of the saving comes from there.",
+      bank: "Small, busy halls and an ATM lobby cooled around the clock. In hot, dry cities comfort hours go up as well.",
       hostel: "Pumps, water heaters and fans are most of the bill, so SETU saves the most here by moving them to solar hours.",
-      school: "Fans only, so the bill is small and payback is slow. The gain is healthy air in classrooms and warnings on hot days.",
+      school: "Fans only, so the bill is too small to pay for SETU by itself. The gain is fresher classrooms and warnings on hot days, which is work for a sponsor.",
     };
     const sorted = (mc as any[]).map((r) => r.saving_pct).sort((a, b) => a - b);
     const q = (p: number) => sorted[Math.floor(p * (sorted.length - 1))];
-    const p10 = q(0.1) / q(0.5), p90 = q(0.9) / q(0.5);
+    const p10 = q(0) / q(0.5), p90 = q(1) / q(0.5);
     let type = "office", city = "delhi";
     const area = root.querySelector<HTMLInputElement>("[data-area-input]")!;
     const bill = root.querySelector<HTMLInputElement>("[data-bill-input]")!;
@@ -114,16 +115,13 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       const s = a / m.floor_m2;
       const billIn = Number(bill.value);
       const rs = billIn > 0 ? billIn * 12 * (m.bill_cut_pct / 100) : m.rs_saved_yr * s;
-      const kitM2 = m.capex_rs / m.floor_m2, saas = (m.saas_rs_yr / m.floor_m2) * a;
-      const capex = kitM2 * a, capexFull = 400 * a;
-      const net = rs - saas;
-      o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}%`;
-      o("range").textContent = `Likely range ${(m.EPI_cut_pct * p10).toFixed(0)}% to ${(m.EPI_cut_pct * p90).toFixed(0)}%, from our uncertainty study`;
+      const fee = 12 * Math.max(I.pay_rs_per_m2_month * a, I.minimum_rs_per_month), keep = rs - fee;
+      o("keepl").textContent = keep > 0 ? "You keep, a year, after paying for SETU" : "Does not pay for itself here";
+      o("keep").textContent = keep > 0 ? inr(keep) : `${inr(-keep)} short`;
+      o("pct").textContent = `${m.EPI_cut_pct.toFixed(0)}% (${(m.EPI_cut_pct * p10).toFixed(0)} to ${(m.EPI_cut_pct * p90).toFixed(0)}%)`;
+      o("range").textContent = keep > 0 ? `${inr(keep / 12)} a month, from the first year` : type === "school" ? "A sponsor or a district programme would cover the gap" : "Try the free bill check first, or a larger site";
       o("rs").textContent = inr(rs);
-      o("kit").textContent = `Saving and bill are with the full kit (₹400 per m²). The base kit alone saves ${m.base_saving_pct.toFixed(1)}%.`;
-      const when = (c: number, n: number) => (c / n < 2 ? `${Math.max(1, Math.round((c / n) * 12))} months` : `${(c / n).toFixed(1)} years`);
-      const netBase = rs * (m.base_rs_saved_yr / m.rs_saved_yr) - saas;
-      o("payback").textContent = net > 0 && netBase > 0 ? `${when(capex, netBase)} to ${when(capexFull, net)}` : "Not on energy alone";
+      o("fee").textContent = inr(fee);
       o("band").textContent = `${m.in_band_pct_base.toFixed(0)}% to ${m.in_band_pct_setu.toFixed(0)}%`;
       o("co2").textContent = `${m.co2_safe_pct_base.toFixed(0)}% to ${m.co2_safe_pct_setu.toFixed(0)}%`;
       o("t").textContent = `${(m.tCO2_saved * s).toFixed(0)} tonnes`;

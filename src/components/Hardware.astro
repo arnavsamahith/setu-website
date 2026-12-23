@@ -1,11 +1,11 @@
 ---
 import Icon from "./Icon.astro";
 const parts = [
-  { n: 1, icon: "radar", name: "Room sensor", price: "about ₹4,000 a room", body: "CO₂, temperature, humidity, light and radar presence. Radar sees that someone is there without a camera. Battery or mains, wireless.", x: 118, y: 150 },
-  { n: 2, icon: "ac", name: "Infrared to the split AC", price: "built into the sensor", body: "Talks to the AC you already have, the same way its remote does. No change to the AC or its warranty.", x: 330, y: 92 },
-  { n: 3, icon: "fan", name: "Relay for fans and lights", price: "fitted after hours", body: "A small relay behind the switchboard. Wall switches keep working as before.", x: 470, y: 64 },
-  { n: 4, icon: "meter", name: "Panel meter and clamp sensors", price: "about ₹25,000 a building", body: "Clamp sensors snap around the AC, lighting and plug circuits inside the panel. No shutdown, and every circuit gets its own reading.", x: 640, y: 214 },
-  { n: 5, icon: "edge", name: "Edge controller", price: "about ₹40,000 a building", body: "Runs the control on site and keeps working if the internet drops. Falls back to a learned schedule, never to off.", x: 640, y: 330 },
+  { n: 1, icon: "meter", name: "A meter on every shared machine", price: "fitted first", body: "Meters and clamps go on each shared AC machine, lights, plugs, pumps and the main supply inside the panel. This alone shows which machine is wasting.", x: 640, y: 214 },
+  { n: 2, icon: "radar", name: "Radar presence in every room", price: "no camera, no microphone", body: "A wall box with radar, CO₂, temperature, humidity and light, plus extra radar pucks so a person sitting still is still seen. Presence stays inside the building.", x: 118, y: 150 },
+  { n: 3, icon: "ac", name: "Infrared to the AC you have", price: "nothing changed in the AC", body: "Talks to the AC the way its remote does. Where a shared system has its own controller, SETU is designed to talk to it over BACnet or Modbus.", x: 330, y: 92 },
+  { n: 4, icon: "fan", name: "Filtered fresh-air fans", price: "run when CO₂ rises", body: "Small ducted fans with fine filters bring in outdoor air when a room gets stuffy. They stop on a fire alarm.", x: 500, y: 110 },
+  { n: 5, icon: "edge", name: "Switches for rows of lights, and a site controller", price: "works offline", body: "Contactors in the panel switch rows of lights and after-hours plug circuits. Wall switches still work. The controller runs on site and keeps going if the internet drops. Office ceiling fans stay on their own regulators.", x: 640, y: 330 },
 ];
 ---
 <div class="hw" data-hw>
@@ -18,6 +18,10 @@ const parts = [
     <path d="M470 20v34" class="rod" />
     <ellipse cx="470" cy="60" rx="70" ry="6" class="blade" />
     <circle cx="470" cy="60" r="9" class="motor" />
+    <!-- filtered fresh-air fan above the window -->
+    <rect x="484" y="94" width="76" height="34" rx="4" class="ac" />
+    <path d="M540 100v22M546 100v22M552 100v22" class="ac-vent" />
+    <path d="M484 111q-14 0 -22 12M484 118q-10 2 -14 14" class="air" />
     <!-- light -->
     <rect x="160" y="24" width="120" height="8" rx="3" class="lamp" />
     <!-- split AC -->
