@@ -401,7 +401,7 @@ function startDevice() {
 }
 function goVirtual() {
   dev.virtual = true; ($("[data-virtual]") as HTMLElement).hidden = false;
-  const s = $("[data-dev-src]"); s.textContent = "Virtual board"; s.className = "status status-next";
+  const s = $("[data-dev-src]"); s.textContent = "Simulated board"; s.className = "status status-next";
   const tick = () => {
     if (!dev.virtual) return;
     const v = (q: string) => Number(($(q) as HTMLInputElement).value);
@@ -432,7 +432,7 @@ function onTelemetry(m: Record<string, unknown>, src: "board" | "virtual") {
   if (co2 > RULES.co2Limit) { fresh = 1; mode += `. CO2 ${co2} ppm: fresh air on`; short += " AIR"; }
   if (ac && amps > 0) { const expected = 1.75 / 0.95 / 0.23 * 0.62; if (amps > expected * 1.06 * 1.5) { wo = 1; mode += ". AC drawing far more current than a clean unit: work order raised"; } }
   const cmd = { ac, sp, fan, fresh, light, grid: 0, wo, mode, short };
-  $("[data-readings]").innerHTML = [["Temperature", `${f1(t)} °C`], ["CO2", `${co2} ppm`], ["Presence", motion ? "Seen now" : occupied ? "Held" : "None"], ["AC current", `${f1(amps)} A`], ["Humidity", `${Number(m.rh) || "?"}%`], ["Source", src === "board" ? "ESP32 board" : "Virtual board"]]
+  $("[data-readings]").innerHTML = [["Temperature", `${f1(t)} °C`], ["CO2", `${co2} ppm`], ["Presence", motion ? "Seen now" : occupied ? "Held" : "None"], ["AC current", `${f1(amps)} A`], ["Humidity", `${Number(m.rh) || "?"}%`], ["Source", src === "board" ? "ESP32 board" : "Simulated board"]]
     .map(([a, v]) => `<div class="kpi"><b>${v}</b><span>${a}</span></div>`).join("");
   $("[data-command]").innerHTML = [["AC", ac ? `On, ${sp} °C` : "Off"], ["Fan", `${fan} of 3`], ["Fresh air", fresh ? "On" : "Off"], ["Lights", light ? "On" : "Off"], ["Work order", wo ? "Raised" : "None"], ["Target band", `${f1(lo)} to ${f1(hi)} °C`]]
     .map(([a, v]) => `<div class="kpi"><b>${v}</b><span>${a}</span></div>`).join("");
