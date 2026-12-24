@@ -2,9 +2,9 @@
 import N from "../data/numbers.json";
 const i = (N as any).impact, inr = (v: number) => `₹${v.toLocaleString("en-IN")}`;
 const steps = [
-  { name: "Bill check", need: "Twelve months of electricity bills. No hardware.", get: "Billing mistakes, an oversized contract demand, power-factor penalties and night waste, in plain rupees.", price: "Free" },
-  { name: "Switchboard check", need: "An electrician at your panel for a day, then 30 days of readings.", get: "A meter on each shared AC machine, lights, plugs and pumps. You see which machine wastes what before you commit.", price: `${inr(i.switchboard_check_rs)}, credited back when you subscribe` },
-  { name: "SETU subscription", need: "Nothing upfront.", get: "Sensing in every room, control of every machine, filtered fresh air, fault alerts, repairs and a savings report you can check against your own bill.", price: `₹${i.pay_rs_per_m2_month} per m² a month for 5 years, then ₹${i.price_after_year5_rs_per_m2_month}. Smallest plan ${inr(i.minimum_rs_per_month)} a month` },
+  { name: "Bill check", get: "Send twelve months of bills. We show the mistakes and night waste, in rupees.", price: "Free" },
+  { name: "Switchboard check", get: "Thirty days of meters at your panel. You see which machine wastes what before you commit.", price: `${inr(i.switchboard_check_rs)}, credited back when you subscribe` },
+  { name: "SETU subscription", get: "Kit, fitting, control, fresh air, fault alerts and repairs, with a savings report you can check against your own bill.", price: `₹${i.pay_rs_per_m2_month} per m² a month for 5 years, then ₹${i.price_after_year5_rs_per_m2_month}. Smallest plan ${inr(i.minimum_rs_per_month)} a month` },
 ];
 ---
 <ol class="path">
@@ -14,8 +14,7 @@ const steps = [
       <div>
         <h3>{s.name}</h3>
         <p class="price small">{s.price}</p>
-        <p class="small muted"><strong class="k">You need</strong> {s.need}</p>
-        <p class="small muted"><strong class="k">You get</strong> {s.get}</p>
+        <p class="muted">{s.get}</p>
       </div>
     </li>
   ))}
@@ -23,12 +22,11 @@ const steps = [
 <style>
   .path { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s6); position: relative; }
   .path::before { content: ""; position: absolute; left: 16px; right: 16px; top: 16px; height: 2px; background: rgb(var(--leaf) / 0.4); }
-  li { position: relative; display: grid; gap: var(--s5); }
+  li { position: relative; display: grid; align-content: start; gap: var(--s5); }
   .stop { width: 34px; height: 34px; border-radius: 50%; background: rgb(var(--paper)); border: 2px solid rgb(var(--leaf)); display: grid; place-items: center; font-weight: 600; font-size: var(--t-small); color: rgb(var(--leaf)); position: relative; }
   li:last-child .stop { background: rgb(var(--leaf)); color: #fff; }
   h3 { margin-bottom: var(--s1); }
   .price { color: rgb(var(--leaf)); font-weight: 500; margin-bottom: var(--s3); }
-  .k { color: var(--text); font-weight: 500; }
   p + p { margin-top: var(--s2); }
   @media (max-width: 860px) {
     .path { grid-template-columns: 1fr; gap: var(--s5); }

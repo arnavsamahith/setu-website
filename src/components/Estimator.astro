@@ -55,7 +55,7 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       <div><dt>Hours with CO₂ under 1,000 ppm</dt><dd class="num" data-o="co2"></dd></div>
       <div><dt>CO₂ avoided a year</dt><dd class="num" data-o="t"></dd></div>
     </dl>
-    <p class="cap">Scaled from our full-year simulation of this building type in this city, on real weather. SETU is ₹12 per m² a month for five years, at least ₹7,500 a month per site, before GST. Hostel and school prices will be confirmed after a site visit. Your assessment uses your own bills.</p>
+    <p class="cap">Scaled from our full-year simulation. ₹12 per m² a month for five years, at least ₹7,500 a month, before GST. Hostel and school prices are confirmed after a site visit.</p>
     <a class="btn btn-primary" href="/contact">Get this for your building</a>
   </div>
 </div>
@@ -125,7 +125,6 @@ const cities = [["delhi", "New Delhi"], ["mumbai", "Mumbai"], ["ahmedabad", "Ahm
       o("band").textContent = `${m.in_band_pct_base.toFixed(0)}% to ${m.in_band_pct_setu.toFixed(0)}%`;
       o("co2").textContent = `${m.co2_safe_pct_base.toFixed(0)}% to ${m.co2_safe_pct_setu.toFixed(0)}%`;
       o("t").textContent = `${(m.tCO2_saved * s).toFixed(0)} tonnes`;
-      o("capex").textContent = `${inr(capex)} to ${inr(capexFull)}`;
       root.querySelector<HTMLElement>("[data-why]")!.textContent = whyText[type];
     }
     root.querySelectorAll<HTMLButtonElement>("[data-type]").forEach((b) => b.addEventListener("click", () => {

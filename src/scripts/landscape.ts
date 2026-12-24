@@ -43,7 +43,7 @@ function skyAt(h: number) {
 }
 export function tariffAt(h: number): { state: "normal" | "solar" | "peak"; label: string } {
   if (h >= 17 && h < 21) return { state: "peak", label: "Evening peak, 20% dearer" };
-  if (h >= 9 && h < 17) return { state: "solar", label: "Solar hours, cheaper power" };
+  if (h >= 9 && h < 17) return { state: "solar", label: "Solar hours" };
   return { state: "normal", label: "Normal tariff" };
 }
 function hash(i: number) { const x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }

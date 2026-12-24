@@ -1,78 +1,77 @@
 ---
-// First section of the landing page: what SETU would save and do today, for a real Indian city,
-// from today's forecast and air quality. Same rules, data and code as /live#today.
+// Hero: the deal in one line, with what SETU would save and do today in a real Indian city beside it.
+// Live forecast and air quality; same rules, data and code as /live#today.
+import Landscape from "./Landscape.astro";
+import N from "../data/numbers.json";
+const i = (N as any).impact, pay = i.pay_rs_per_m2_month, save = Math.round(i.save_rs_per_m2_month), keep = save - pay;
 const cities = ["New Delhi", "Mumbai", "Bengaluru", "Chennai", "Kolkata", "Hyderabad", "Ahmedabad", "Pune"];
-const stats = [
-  { k: "rs", label: "saved on the electricity bill today" },
-  { k: "kwh", label: "less electricity used today" },
-  { k: "co2", label: "of CO2 kept out of the air today" },
-  { k: "pct", label: "less electricity than running the building the normal way" },
-];
 const cards = [
   { k: "band", label: "Comfort band" },
   { k: "ac", label: "AC set point" },
-  { k: "pre", label: "Evening pre-cool" },
+  { k: "pre", label: "Extra cooling before evening" },
   { k: "air", label: "Outdoor air" },
 ];
 ---
-<section class="today-city" id="today" aria-labelledby="today-title" data-today-home>
-  <div class="wrap">
-    <p class="tc-live small">
-      <span class="when"><span class="dot" aria-hidden="true"></span><span data-tc-time>Live weather, checking now</span></span>
-      <span class="src">Forecast: Open-Meteo. Air quality: Copernicus CAMS.</span>
-    </p>
+<div data-today-home>
+<section class="hero on-dark" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="pitch">
+      <h1 id="hero-title">Pay ₹{pay}.<br />Save ₹{save}.<br /><em>Keep ₹{keep}.</em></h1>
+      <p class="lead">Per m², every month, with nothing upfront. SETU stops your building cooling, lighting and powering empty rooms.</p>
+      <div class="actions">
+        <a href="/live" class="btn btn-demo btn-lg">Simulate a building</a>
+        <a href="/contact" class="btn btn-quiet btn-lg">Book an assessment</a>
+      </div>
+    </div>
 
-    <div class="tc-head">
-      <h1 id="today-title" class="tc-title">What SETU would do today in <span class="city" data-tc-city>New Delhi</span></h1>
+    <div class="tc on-light" id="today">
       <form class="tc-form" data-tc-form>
-        <div class="seg" role="group" aria-label="Pick a city" data-tc-chips>
-          {cities.map((c, i) => <button type="button" data-c={c} aria-pressed={i === 0 ? "true" : "false"}>{c}</button>)}
-        </div>
-        <div class="tc-row">
-          <div class="tc-search">
-            <label class="sr-only" for="tc-input">Any other city or town in India</label>
-            <input id="tc-input" class="input" name="city" placeholder="Any other city or town" autocomplete="off" />
-            <button class="btn btn-quiet btn-sm" type="submit">Check</button>
-          </div>
-          <label class="tc-area small" for="tc-area">Floor area
-            <input id="tc-area" class="input num" type="number" min="100" step="100" value="5000" inputmode="numeric" data-tc-area />
-            <span>m²</span>
-          </label>
+        <label for="tc-city">Today in</label>
+        <select id="tc-city" class="input" data-tc-select>
+          {cities.map((c) => <option value={c}>{c}</option>)}
+          <option value="other">Another city</option>
+        </select>
+        <div class="tc-search" data-tc-other hidden>
+          <label class="sr-only" for="tc-input">Any city or town in India</label>
+          <input id="tc-input" class="input" name="city" placeholder="Any city or town" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">Check</button>
         </div>
       </form>
-    </div>
-
-    <dl class="tc-stats" aria-live="polite">
-      {stats.map((s) => (
-        <div class="stat" data-stat={s.k}>
-          <dt class="num" data-v><span class="skeleton" style="display:block;height:44px;width:70%"></span></dt>
-          <dd>{s.label}</dd>
-        </div>
-      ))}
-    </dl>
-    <p class="tc-note cap" data-tc-note>Model estimate for a 5,000 m² office on a working day with today's forecast high, from our full-year runs in four Indian cities. Energy charge only.</p>
-
-    <p class="tc-verdict" data-tc-verdict><span class="skeleton" style="display:block;height:24px;width:60%"></span></p>
-
-    <p class="tc-price" data-tc-price></p>
-
-    <h2 class="tc-sub">How SETU gets there today</h2>
-    <ol class="tc-cards">
-      {cards.map((c, i) => (
-        <li class="tc-card" data-card={c.k}>
-          <span class="tc-label"><span class="n">{i + 1}</span>{c.label}</span>
-          <div class="tc-value num" data-v><span class="skeleton" style="display:block;height:24px;width:70%"></span></div>
-          <ul class="tc-points" data-p><li><span class="skeleton" style="display:block;height:14px;width:90%"></span></li></ul>
-        </li>
-      ))}
-    </ol>
-
-    <div class="tc-foot">
-      <p class="cap" data-tc-source>Comfort band: IMAC, India's adaptive comfort model.</p>
-      <a class="textlink small" href="/live#today">Run a whole building live</a>
+      <p class="tc-save" aria-live="polite">SETU would save <strong class="num" data-stat="rs"><span data-v>₹0</span></strong></p>
+      <dl class="tc-stats">
+        <div data-stat="kwh"><dt data-v class="num">&nbsp;</dt><dd>less electricity</dd></div>
+        <div data-stat="co2"><dt data-v class="num">&nbsp;</dt><dd>less CO₂</dd></div>
+        <div data-stat="pct"><dt data-v class="num">&nbsp;</dt><dd>lower use</dd></div>
+      </dl>
+      <label class="tc-area">In an office of
+        <input class="input num" type="number" min="100" step="100" value="5000" inputmode="numeric" data-tc-area /> m²
+      </label>
+      <p class="tc-price small" data-tc-price hidden></p>
+      <p class="tc-note small" data-tc-note>Simulated for a working day with today's weather.</p>
     </div>
   </div>
+  <div class="art on-light"><Landscape id="hero-scene" mode="auto" startHour={9} /></div>
 </section>
+
+<section class="section today" aria-labelledby="today-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="today-title">What SETU would do today in <span data-tc-city>New Delhi</span></h2>
+      <p class="lead" data-tc-verdict>Checking the forecast and the air outside.</p>
+    </div>
+    <ul class="tc-cards">
+      {cards.map((c) => (
+        <li data-card={c.k}>
+          <h3>{c.label}</h3>
+          <div class="tc-value num" data-v>&nbsp;</div>
+          <p data-p>&nbsp;</p>
+        </li>
+      ))}
+    </ul>
+    <p class="small muted src"><span data-tc-time>Live weather, checking now.</span> Forecast: Open-Meteo. Air quality: Copernicus CAMS. <a href="/live#today">See the working</a></p>
+  </div>
+</section>
+</div>
 
 <script>
   import { getToday, savingsFor, fmtChecked, REF_M2, TODAY_RULES as R, type Today } from "../scripts/today";
@@ -86,7 +85,7 @@ const cards = [
     const card = (k: string) => root.querySelector(`[data-card="${k}"]`) as HTMLElement;
     const f1 = (n: number) => n.toFixed(1);
     const inr = (n: number) => n.toLocaleString("en-IN");
-    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));
+    const sel = $("[data-tc-select]") as HTMLSelectElement, other = $("[data-tc-other]");
     const KEY = "setu-today-city";
     let seq = 0, last: Today | null = null;
 
@@ -95,73 +94,61 @@ const cards = [
       return Number.isFinite(v) && v >= 100 ? v : REF_M2;
     };
 
-    const fill = (k: string, value: string, points: string[], tone = "") => {
+    const fill = (k: string, value: string, text: string, tone = "") => {
       const el = card(k);
       el.dataset.tone = tone;
       el.querySelector("[data-v]")!.innerHTML = value;
-      el.querySelector("[data-p]")!.innerHTML = points.map((p) => `<li>${p}</li>`).join("");
+      el.querySelector("[data-p]")!.textContent = text;
     };
     const stat = (k: string, html: string) => { root.querySelector(`[data-stat="${k}"] [data-v]`)!.innerHTML = html; };
 
     function renderSavings(t: Today) {
       const m2 = area(), s = savingsFor(t.todayMax, m2);
       stat("rs", `₹${inr(s.rsSaved)}`);
-      stat("kwh", `${inr(s.kwhSaved)}<span class="u">kWh</span>`);
-      stat("co2", `${inr(s.kgCo2)}<span class="u">kg</span>`);
+      stat("kwh", `${inr(s.kwhSaved)}<span class="u"> kWh</span>`);
+      stat("co2", `${inr(s.kgCo2)}<span class="u"> kg</span>`);
       stat("pct", `${s.pctLess}%`);
       const fee = Math.max(I.pay_rs_per_m2_month * m2, I.minimum_rs_per_month), save = I.save_rs_per_m2_month * m2;
       const money = (v: number) => (v >= 1e5 ? `₹${(v / 1e5).toFixed(2)} lakh` : `₹${inr(Math.round(v / 100) * 100)}`);
-      $("[data-tc-price]").innerHTML = save > fee
-        ? `<strong>SETU costs this office ${money(fee)} a month, with nothing upfront.</strong> <span>Over a simulated year in New Delhi its bill falls by about ${money(save)} a month.</span>`
-        : `<strong>Our smallest plan is ${money(fee)} a month.</strong> <span>An office this small saves about ${money(save)} a month, so start with the free bill check.</span>`;
+      const price = $("[data-tc-price]");
+      price.hidden = save > fee;
+      price.textContent = `Our smallest plan is ${money(fee)} a month. An office this small saves about ${money(save)}, so start with the free bill check.`;
       $("[data-tc-note]").textContent =
-        `Model estimate for a ${inr(m2)} m² office on a working day with today's forecast high of ${f1(t.todayMax)} °C, from our full-year runs in four Indian cities. Energy charge only.` +
-        (t.weekend ? " Today is a weekend, so these are the figures on a working day with this weather." : "");
+        `Simulated, for a working day with a ${Math.round(t.todayMax)} °C high. Energy charge only.` + (t.weekend ? " Today is a weekend." : "");
     }
 
     function verdict(t: Today) {
       const day = t.todayMax >= 32 ? `A hot day, ${Math.round(t.todayMax)} °C at its peak` : t.todayMax >= 28 ? `A warm day, ${Math.round(t.todayMax)} °C at its peak` : `A mild day, ${Math.round(t.todayMax)} °C at its peak`;
       const air = !Number.isFinite(t.pmNow) ? "" : t.smog ? " and smoggy air" : " and clean air";
       const a1 = t.precool < 0 ? `pre-cools rooms by ${Math.abs(t.precool)} °C before the evening peak` : "skips pre-cooling";
-      const a2 = !Number.isFinite(t.pmNow) ? "ventilates on CO2 alone" : t.smog ? "holds outdoor air to the minimum, through its filters" : "lets fresh air in whenever CO2 rises";
-      return `<strong>${day}${air}.</strong> <span>SETU ${a1}${a2.includes(" and ") ? ", " : " and "}${a2}.</span>`;
+      const a2 = !Number.isFinite(t.pmNow) ? "ventilates on CO₂ alone" : t.smog ? "keeps outdoor air low, through its filters" : "lets fresh air in whenever CO₂ rises";
+      return `${day}${air}. SETU ${a1} and ${a2}.`;
     }
 
     function render(t: Today) {
-      $("[data-tc-time]").textContent = `Live weather, checked ${fmtChecked(t.checkedAt)}`;
+      $("[data-tc-time]").textContent = `Live weather, checked ${fmtChecked(t.checkedAt)}.`;
       renderSavings(t);
-      $("[data-tc-verdict]").innerHTML = verdict(t);
-      fill("band", `${f1(t.bandLo)}<span class="to">to</span>${f1(t.bandHi)}<span class="u">°C</span>`, [
-        `Centred on <b>${f1(t.neutral)} °C</b>, set by the last 30 days outdoors (mean ${f1(t.outdoorMean30)} °C)`,
-        "Each room is held inside it, not at one fixed number",
-      ]);
-      fill("ac", `${R.setpointMin}<span class="to">to</span>${R.setpointMax}<span class="u">°C</span>`, [
-        "Each shared machine runs at an efficient load or stays off",
-        `AC never set colder than ${R.setpointMin} °C`,
-      ]);
-      fill("pre", t.precool < 0 ? `−${f1(Math.abs(t.precool))}<span class="u">°C, 16:00 to 17:00</span>` : `None<span class="u">today</span>`, [
-        `Forecast high <b>${f1(t.todayMax)} °C</b> today, ${f1(t.tomorrowMax)} °C tomorrow`,
-        t.precool < 0 ? "Rooms cooled a little extra, then coast through the evening peak" : "Not needed below a 32 °C high",
-      ], t.precool < 0 ? "warm" : "");
+      $("[data-tc-verdict]").textContent = verdict(t);
+      fill("band", `${f1(t.bandLo)} to ${f1(t.bandHi)}<span class="u"> °C</span>`, "Set by the last 30 days outdoors, not one fixed number.");
+      fill("ac", `${R.setpointMin} to ${R.setpointMax}<span class="u"> °C</span>`, `Never colder than ${R.setpointMin} °C. Each machine runs well, or rests.`);
+      fill("pre", t.precool < 0 ? `${f1(Math.abs(t.precool))}<span class="u"> °C cooler</span>` : "None", t.precool < 0 ? "From 16:00 to 17:00, then rooms coast through the costly hours." : `Not needed below a 32 °C high. Today peaks at ${Math.round(t.todayMax)} °C.`, t.precool < 0 ? "warm" : "");
       if (Number.isFinite(t.pmNow)) {
-        fill("air", `${Math.round(t.pmNow)}<span class="u">µg/m³ PM2.5</span>`, [
-          `<span class="pill ${t.smog ? "bad" : "good"}">${t.smog ? "Above" : "Within"} the national limit of ${R.pm25Limit}</span>`,
-          t.smog ? "Free cooling and night flushing off, minimum fresh air through fine filters" : `Fresh air when CO2 passes ${R.co2Limit.toLocaleString("en-IN")} ppm or outside is cooler`,
-          ...(Number.isFinite(t.pmWorkMax) ? [`Working-hours peak today: <b>${Math.round(t.pmWorkMax)}</b> (09:00 to 19:00)`] : []),
-        ], t.smog ? "bad" : "good");
+        fill("air", `${Math.round(t.pmNow)}<span class="u"> µg/m³ PM2.5</span>`, t.smog ? `Above the national limit of ${R.pm25Limit}. Fresh air stays low and filtered.` : `Within the national limit of ${R.pm25Limit}. Fresh air comes in freely.`, t.smog ? "bad" : "");
       } else {
-        fill("air", `No reading<span class="u">right now</span>`, ["SETU falls back to CO2 sensors alone"]);
+        fill("air", "No reading", "SETU falls back to its CO₂ sensors.");
       }
-      $("[data-tc-source]").textContent = `${t.place}. Comfort band: IMAC, India's adaptive comfort model. Savings: SETU model, median working day for each 2 °C band of daily high.`;
     }
 
     async function run(city: string) {
       const my = ++seq;
       $("[data-tc-city]").textContent = city;
-      $("[data-tc-time]").textContent = "Live weather, checking now";
+      $("[data-tc-time]").textContent = "Live weather, checking now.";
       root!.setAttribute("aria-busy", "true");
       root!.classList.add("loading");
-      root!.querySelectorAll<HTMLButtonElement>("[data-tc-chips] button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === city)));
+      const known = Array.from(sel.options).some((o) => o.value === city);
+      sel.value = known ? city : "other";
+      other.hidden = known;
+      if (!known) ($("#tc-input") as HTMLInputElement).value = city;
       try {
         const t = await getToday(city);
         if (my !== seq) return;
@@ -171,16 +158,24 @@ const cards = [
         try { localStorage.setItem(KEY, city); } catch {}
       } catch (e) {
         if (my !== seq) return;
-        $("[data-tc-time]").textContent = "Live weather did not load";
-        $("[data-tc-verdict]").innerHTML = `<span class="small">${esc((e as Error).message || "The weather service did not answer.")} Try again, or pick another city.</span>`;
+        $("[data-tc-time]").textContent = "Live weather did not load.";
+        const msg = `${(e as Error).message || "The weather service did not answer."} Try again, or pick another city.`;
+        $("[data-tc-verdict]").textContent = msg;
+        $("[data-tc-note]").textContent = msg;
+        last = null;
+        ["rs", "kwh", "co2", "pct"].forEach((k) => stat(k, "?"));
+        ["band", "ac", "pre", "air"].forEach((k) => fill(k, "?", ""));
       } finally {
         if (my === seq) { root!.removeAttribute("aria-busy"); root!.classList.remove("loading"); }
       }
     }
 
-    root.querySelector("[data-tc-chips]")!.addEventListener("click", (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-c]");
-      if (b) run(b.dataset.c!);
+    sel.addEventListener("change", () => {
+      if (sel.value !== "other") return run(sel.value);
+      other.hidden = false;
+      const input = $("#tc-input") as HTMLInputElement;
+      input.value = "";
+      input.focus();
     });
     $("[data-tc-form]").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -193,76 +188,43 @@ const cards = [
     run(start);
   }
 </script>
-
 <style>
-  .today-city { padding: var(--s7) 0 var(--s8); border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s8); align-items: center; padding-top: var(--s7); padding-bottom: var(--s8); }
+  h1 { font-size: 84px; line-height: 1; letter-spacing: -0.04em; }
+  h1 em { font-style: normal; color: rgb(var(--gold)); }
+  .pitch .lead { margin-top: var(--s5); max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s6); }
 
-  .tc-live { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-bottom: var(--s5); font-weight: 500; color: rgb(var(--leaf)); }
-  .tc-live .when { display: inline-flex; align-items: baseline; gap: var(--s2); }
-  .tc-live .dot { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--leaf)); flex: none; align-self: center; }
-  .tc-live .src { font-weight: 400; color: var(--text-3); font-size: var(--t-cap); }
+  .tc { border-radius: 16px; padding: var(--s6); background: rgb(var(--white)); color: var(--text); display: grid; gap: var(--s5); }
+  .tc-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); font-weight: 600; }
+  .tc-form select { width: auto; flex: 1; min-width: 0; font-weight: 600; padding: 10px var(--s3); cursor: pointer; }
+  .tc-search { display: flex; gap: var(--s2); width: 100%; }
+  .tc-search[hidden] { display: none; }
+  .tc-save strong { display: block; font-size: var(--t-display); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; color: rgb(var(--leaf)); }
+  .tc-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--s4); margin: 0; }
+  .tc-stats dt { font-size: var(--t-h3); font-weight: 600; white-space: nowrap; }
+  .tc-stats dd { margin: 0; font-size: var(--t-small); color: var(--text-2); }
+  .tc-area { display: flex; align-items: center; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--line); }
+  .tc-area .input { width: 104px; padding: var(--s2) var(--s3); }
+  .tc-note, .tc-price { color: var(--text-2); margin-top: calc(-1 * var(--s3)); }
+  .art :global(.scene) { border-radius: 0; background: none; }
+  .art :global(.hud) { background: rgb(var(--white)); border-top: 0; padding-inline: max(var(--s6), calc((100vw - var(--wrap)) / 2 + var(--s6))); }
 
-  .tc-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: var(--s7); align-items: end; }
-  .tc-title { font-size: var(--t-h1); line-height: 1.08; letter-spacing: -0.03em; max-width: 16ch; }
-  .city { color: rgb(var(--leaf)); }
-  .tc-form { display: grid; gap: var(--s3); justify-items: start; }
-  .tc-row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; width: 100%; }
-  .tc-search { display: flex; gap: var(--s2); flex: 1 1 220px; max-width: 320px; }
-  .tc-search .input { padding: var(--s2) var(--s3); font-size: var(--t-small); }
-  .tc-area { display: inline-flex; align-items: center; gap: var(--s2); color: var(--text-2); font-weight: 500; }
-  .tc-area .input { width: 96px; padding: var(--s2) var(--s3); font-size: var(--t-small); }
+  .art :global(.playpause) { top: var(--s3); bottom: auto; }
 
-  /* big numbers: same look as the results strip under the hero */
-  .tc-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s7) 0 0; border-top: 1px solid var(--line); }
-  .stat { padding: var(--s5) var(--s5) 0 0; }
-  .stat + .stat { padding-left: var(--s5); border-left: 1px solid var(--line); }
-  .stat dt { font-size: var(--t-h1); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: rgb(var(--leaf)); white-space: nowrap; transition: opacity 240ms var(--ease-ui); }
-  .stat dt :global(.u) { font-size: var(--t-h3); font-weight: 500; letter-spacing: -0.01em; margin-left: 6px; }
-  .stat dd { margin: var(--s2) 0 0; color: var(--text-2); }
-  .tc-note { margin-top: var(--s4); max-width: 90ch; }
-  .loading .stat dt, .loading .tc-card, .loading .tc-verdict { opacity: 0.5; }
+  .tc-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s6); }
+  .tc-cards h3 { font-size: var(--t-small); font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+  .tc-value { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; margin: var(--s2) 0; color: rgb(var(--leaf)); white-space: nowrap; }
+  .tc-value :global(.u) { font-size: var(--t-small); letter-spacing: 0; }
+  [data-tone="bad"] .tc-value { color: rgb(var(--heat)); }
+  .tc-cards p { color: var(--text-2); font-size: var(--t-small); max-width: 30ch; }
+  .src { margin-top: var(--s7); }
+  .loading .tc-save strong, .loading .tc-stats, .loading .tc-value { opacity: 0.45; }
 
-  .tc-verdict { margin: var(--s7) 0 0; font-size: var(--t-lead); line-height: 1.45; max-width: 64ch; }
-  .tc-verdict strong { font-weight: 600; }
-  .tc-verdict span { color: var(--text-2); }
-
-  .tc-sub { margin: var(--s6) 0 var(--s4); font-size: var(--t-small); font-weight: 600; letter-spacing: 0; color: var(--text-2); }
-  .tc-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
-  .tc-card { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s4); background: rgb(var(--white) / 0.5); border: 1px solid var(--line); border-top: 2px solid rgb(var(--leaf) / 0.4); border-radius: var(--r-md); transition: opacity 240ms var(--ease-ui); }
-  .tc-card[data-tone="warm"] { border-top-color: rgb(var(--sun) / 0.9); }
-  .tc-card[data-tone="bad"] { border-top-color: rgb(var(--heat) / 0.8); }
-  .tc-label { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-cap); font-weight: 500; color: var(--text-2); }
-  .tc-label .n { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--fill-2); font-size: 11px; flex: none; }
-  .tc-value { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
-  .tc-value :global(.to) { font-size: var(--t-small); font-weight: 500; color: var(--text-3); margin: 0 5px; }
-  .tc-value :global(.u) { font-size: var(--t-cap); font-weight: 500; color: var(--text-2); margin-left: 5px; letter-spacing: 0; }
-  .tc-points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); font-size: var(--t-cap); line-height: 1.45; color: var(--text-2); }
-  .tc-points :global(li) { padding-left: var(--s3); position: relative; }
-  .tc-points :global(li::before) { content: ""; position: absolute; left: 0; top: 0.6em; width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
-  .tc-points :global(li:has(.pill)) { padding-left: 0; }
-  .tc-points :global(li:has(.pill)::before) { display: none; }
-  .tc-points :global(b) { color: var(--text); font-weight: 600; }
-  .tc-points :global(.pill) { display: inline-block; font-size: 11px; font-weight: 500; padding: 1px var(--s2); border-radius: var(--r-sm); border: 1px solid; }
-  .tc-points :global(.pill.good) { color: rgb(var(--leaf)); border-color: rgb(var(--leaf) / 0.3); background: rgb(var(--leaf) / 0.06); }
-  .tc-points :global(.pill.bad) { color: rgb(var(--heat)); border-color: rgb(var(--heat) / 0.35); background: rgb(var(--heat) / 0.07); }
-
-  .tc-foot { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s5); margin-top: var(--s4); flex-wrap: wrap; }
-  .tc-foot .cap { max-width: 90ch; }
-
-  @media (max-width: 1080px) { .tc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1080px) { h1 { font-size: 64px; } .hero-grid { gap: var(--s6); } .tc-cards { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 860px) {
-    .tc-head { grid-template-columns: 1fr; gap: var(--s5); }
-    .tc-title { font-size: var(--t-h2); }
-    .today-city { padding: var(--s6) 0; }
-    .tc-stats { grid-template-columns: 1fr 1fr; margin-top: var(--s6); }
-    .stat, .stat + .stat { padding: var(--s4) var(--s3) var(--s4) 0; border-left: 0; }
-    .stat:nth-child(even) { padding-left: var(--s4); border-left: 1px solid var(--line); }
-    .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
-    .stat dt { font-size: var(--t-h2); }
-    .stat dt :global(.u) { font-size: var(--t-body); }
-    .stat dd { font-size: var(--t-small); }
+    .hero-grid { grid-template-columns: 1fr; gap: var(--s7); padding-top: var(--s6); padding-bottom: var(--s7); }
+    .tc { padding: var(--s5); }
   }
-  @media (max-width: 560px) { .tc-search { max-width: none; } }
-  .tc-price { font-size: var(--t-lead); padding: var(--s4) var(--s5); border-radius: var(--r-md); background: rgb(var(--leaf) / 0.08); margin: var(--s5) 0 var(--s6); }
-  .tc-price span { color: var(--text-2); }
+  @media (max-width: 480px) { h1 { font-size: 56px; } .actions .btn { width: 100%; justify-content: center; } .tc-value { font-size: 24px; } .tc-cards { gap: var(--s5); } .art :global(.hud) { padding: var(--s4); } }
 </style>

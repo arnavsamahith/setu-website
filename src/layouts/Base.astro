@@ -1,14 +1,13 @@
 ---
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
-interface Props { title: string; description: string; }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; landing?: boolean; }
+const { title, description, landing = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const nav = [
   { href: "/product", label: "Product" },
   { href: "/proof", label: "Proof" },
   { href: "/utilities", label: "For utilities" },
-  { href: "/live", label: "Try it live" },
 ];
 const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's everyday buildings" : `${title} | SETU`;
 ---
@@ -23,12 +22,12 @@ const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's eve
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/og.png" />
-    <meta name="theme-color" content="#f7f5f0" />
+    <meta name="theme-color" content="#04382b" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
-    <header class="site-header" data-header>
+    <header class="site-header on-dark" data-header>
       <div class="wrap bar">
         <a href="/" class="home" aria-label="SETU home"><Logo /></a>
         <nav aria-label="Main">
@@ -38,7 +37,8 @@ const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's eve
             ))}
           </ul>
         </nav>
-        <a href="/contact" class="btn btn-primary btn-sm cta">Book a building assessment</a>
+        <a href="/contact" class="btn btn-quiet btn-sm cta book">Book an assessment</a>
+        <a href="/live" class="btn btn-demo btn-sm demo">Simulate a building</a>
         <button class="menu" aria-expanded="false" aria-controls="mobile-nav" data-menu>
           <span class="sr-only">Menu</span>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
@@ -47,11 +47,12 @@ const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's eve
       <div id="mobile-nav" class="mobile" hidden>
         <ul class="wrap">
           {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+          <li><a href="/live">Simulate a building</a></li>
           <li><a href="/contact">Book a building assessment</a></li>
         </ul>
       </div>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main" class={landing ? "landing" : undefined}><slot /></main>
     <footer class="site-footer">
       <div class="wrap cols">
         <div class="brand">
@@ -64,7 +65,7 @@ const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's eve
             <li><a href="/product">How SETU works</a></li>
             <li><a href="/product#hardware">What we install</a></li>
             <li><a href="/#plans">Price and how to start</a></li>
-            <li><a href="/live">Try SETU live</a></li>
+            <li><a href="/live">Simulate a building</a></li>
           </ul>
         </div>
         <div>
@@ -111,20 +112,22 @@ const fullTitle = title === "SETU" ? "SETU, comfort-first energy for India's eve
 </html>
 
 <style>
-  .site-header { position: sticky; top: 0; z-index: 50; background: rgb(var(--paper) / 0.96); transition: box-shadow 200ms var(--ease-ui); }
+  .site-header { position: sticky; top: 0; z-index: 50; background: rgb(var(--forest)); transition: box-shadow 200ms var(--ease-ui); }
   .site-header:global(.scrolled) { box-shadow: 0 1px 0 var(--line); }
-  .bar { display: flex; align-items: center; gap: var(--s6); height: var(--s8); }
+  .demo { box-shadow: none; }
+  .bar { display: flex; align-items: center; gap: var(--s4); height: var(--s8); }
   .home { text-decoration: none; }
-  nav { margin-left: auto; }
+  nav { margin: 0 var(--s4) 0 auto; }
   nav ul { display: flex; gap: var(--s6); list-style: none; margin: 0; padding: 0; }
   nav a { color: var(--text-2); text-decoration: none; font-size: var(--t-small); font-weight: 500; }
   nav a:hover, nav a[aria-current="page"] { color: var(--text); }
   nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; }
-  .menu { display: none; margin-left: auto; background: none; border: 0; padding: var(--s2); cursor: pointer; }
+  .menu { display: none; color: var(--text); background: none; border: 0; padding: var(--s2); cursor: pointer; }
   .mobile ul { list-style: none; padding-top: var(--s2); padding-bottom: var(--s4); margin: 0; display: grid; gap: var(--s1); }
   .mobile a { display: block; padding: var(--s3) 0; color: var(--text); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--line); }
   @media (max-width: 860px) {
     nav, .cta { display: none; }
+    .demo { margin-left: auto; }
     .menu { display: block; }
   }
   .skip:focus { position: fixed; top: var(--s2); left: var(--s2); width: auto; height: auto; clip: auto; background: rgb(var(--white)); padding: var(--s2) var(--s3); z-index: 100; }

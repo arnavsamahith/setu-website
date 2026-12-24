@@ -2,7 +2,9 @@
 
 /* ---------- Tokens ---------- */
 :root {
-  --paper: 247 245 240;
+  --paper: 240 247 238;
+  --forest: 4 56 43;
+  --gold: 255 206 64;
   --ink: 22 33 31;
   --leaf: 18 94 74;
   --leaf-soft: 214 232 222;
@@ -107,6 +109,46 @@ p { margin: 0; text-wrap: pretty; }
 .btn-sm { padding: var(--s2) var(--s3); font-size: var(--t-small); }
 .btn[disabled] { opacity: 0.5; cursor: default; }
 .textlink { font-weight: 500; text-decoration: underline; color: var(--text); }
+
+/* the demo button: the one bright thing on every page */
+.btn-demo { background: rgb(var(--gold)); color: rgb(var(--forest)); font-weight: 600; box-shadow: 0 6px 20px rgb(var(--forest) / 0.22); }
+.btn-demo:hover { background: rgb(255 218 107); transform: translateY(-1px) scale(1.02); text-decoration: none; }
+.btn-demo::after { content: ""; width: 0; height: 0; border-left: 8px solid currentColor; border-block: 5px solid transparent; margin-left: 2px; transition: transform 180ms var(--ease-ui); }
+.btn-demo:hover::after { transform: translateX(3px); }
+.btn-lg { padding: 18px 30px; font-size: var(--t-lead); border-radius: 10px; }
+
+/* ---------- Dark green bands ---------- */
+.on-dark {
+  --paper: var(--forest); --ink: 240 248 238; --leaf: 150 222 168;
+  --text: rgb(var(--ink)); --text-2: rgb(var(--ink) / 0.8); --text-3: rgb(var(--ink) / 0.7);
+  --line: rgb(var(--ink) / 0.16); --line-strong: rgb(var(--ink) / 0.3);
+  --fill: rgb(var(--ink) / 0.07); --fill-2: rgb(var(--ink) / 0.12);
+  background: rgb(var(--forest)); color: var(--text);
+}
+.on-dark .btn-quiet { border-color: var(--line-strong); }
+.on-light .input { background-color: rgb(var(--paper)); border-color: var(--line-strong); }
+
+/* light surfaces inside a dark band */
+.on-light {
+  --ink: 22 33 31; --leaf: 18 94 74; --paper: 240 247 238;
+  --text: rgb(var(--ink)); --text-2: rgb(var(--ink) / 0.72); --text-3: rgb(var(--ink) / 0.62);
+  --line: rgb(var(--ink) / 0.12); --line-strong: rgb(var(--ink) / 0.24);
+  --fill: rgb(var(--ink) / 0.035); --fill-2: rgb(var(--ink) / 0.06);
+  color: var(--text);
+}
+
+/* ---------- Landing page: five text sizes, nothing else ---------- */
+.landing {
+  --t-display: 68px; --t-h1: 44px; --t-h2: 44px; --t-h3: 22px;
+  --t-lead: 18px; --t-body: 18px; --t-small: 15px; --t-cap: 15px;
+}
+.landing .eyebrow { display: none; }
+.landing .section { padding: 112px 0; }
+.landing .section + .section { border-top: 0; }
+.landing .head { margin-bottom: var(--s7); }
+.landing :is(#machines, #screens, #plans) { background: rgb(var(--white)); }
+@media (max-width: 1080px) { .landing { --t-display: 54px; --t-h1: 38px; --t-h2: 38px; } }
+@media (max-width: 760px) { .landing .section { padding: 72px 0; } .landing { --t-display: 42px; --t-h1: 32px; --t-h2: 32px; --t-h3: 20px; --t-lead: 17px; --t-body: 17px; } }
 
 /* ---------- Surfaces ---------- */
 .panel { background: var(--fill); border: 1px solid var(--line); border-radius: var(--r-md); }

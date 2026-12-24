@@ -4,15 +4,15 @@ import N from "../data/numbers.json";
 const o = (matrix as any[]).find((r) => r.archetype === "office" && r.city === "delhi");
 const n = N as any;
 const stats = [
-  { v: `₹${(n.impact.keep_rs_yr / 1e5).toFixed(1)} lakh`, l: "a year stays with the owner of a 5,000 m² office, after paying for SETU" },
-  { v: `${Math.round(n.waste.cut_pct)}%`, l: "less wasted electricity, and about 20% less electricity in all" },
-  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: `of occupied hours in the comfort band (${o.in_band_pct_base.toFixed(1)}% before, so nobody pays for the saving in comfort)` },
-  { v: `${n.faults.found} of ${n.faults.faults}`, l: `AC faults found in ${n.faults.years} simulated years, with no false alarms` },
+  { v: `₹${(n.impact.keep_rs_yr / 1e5).toFixed(1)} lakh`, l: "a year stays with the owner, after paying for SETU" },
+  { v: `${Math.round(n.waste.cut_pct)}%`, l: "less wasted electricity" },
+  { v: `${o.in_band_pct_setu.toFixed(1)}%`, l: `of occupied hours comfortable, ${o.in_band_pct_base.toFixed(1)}% before` },
+  { v: `${n.faults.found} of ${n.faults.faults}`, l: "hidden AC faults found, no false alarms" },
 ];
-const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE energy benchmarks", "ASHRAE Guideline 14", "IPMVP savings verification", "OpenADR", "BACnet and Brick"];
 ---
-<section class="evidence" aria-label="Results">
+<section class="evidence on-dark" aria-labelledby="ev-title">
   <div class="wrap">
+    <h2 id="ev-title">One office, one year</h2>
     <dl class="stats">
       {stats.map((s) => (
         <div class="stat">
@@ -22,26 +22,20 @@ const standards = ["IMAC adaptive comfort (National Building Code 2016)", "BEE e
       ))}
     </dl>
     <p class="note small muted">
-      Reference 5,000 m² office in New Delhi, simulated over a full year on real weather. Same weather, people and faults with and without SETU. No building has been fitted yet. <a href="/proof">How we measure</a>
+      Simulated 5,000 m² office in New Delhi on real weather. Faults tested over {n.faults.years} simulated years. No building has been fitted yet. <a href="/proof">How we measure</a>
     </p>
-    <div class="standards small">
-      <span class="muted">Built on</span>
-      <ul>{standards.map((s) => <li>{s}</li>)}</ul>
-    </div>
   </div>
 </section>
 
 <style>
-  .evidence { padding: var(--s6) 0 var(--s8); }
+  .evidence { padding: var(--s9) 0; }
+  h2 { margin-bottom: var(--s7); }
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-top: 1px solid var(--line); }
   .stat { padding: var(--s5) var(--s5) 0 0; }
   .stat + .stat { padding-left: var(--s5); border-left: 1px solid var(--line); }
-  dt { font-size: var(--t-h1); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: rgb(var(--leaf)); }
+  dt { font-size: var(--t-h1); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: rgb(var(--gold)); white-space: nowrap; }
   dd { margin: var(--s2) 0 0; color: var(--text-2); }
-  .note { margin-top: var(--s5); max-width: 80ch; }
-  .standards { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: baseline; margin-top: var(--s4); }
-  .standards ul { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); list-style: none; padding: 0; margin: 0; color: var(--text); }
-  .standards li { font-weight: 500; }
+  .note { margin-top: var(--s7); max-width: 80ch; }
   @media (max-width: 860px) {
     .stats { grid-template-columns: 1fr 1fr; }
     .stat, .stat + .stat { padding: var(--s4) var(--s3) var(--s4) 0; border-left: 0; }

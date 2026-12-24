@@ -46,17 +46,14 @@ const feeders = [0, 1, 2, 3].map((f) => ({ y: 30 + f * 34, n: [28, 24, 26, 22][f
 <section class="section" id="screens" aria-labelledby="screens-title">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">One data model, four screens</span>
       <h2 id="screens-title">Everyone sees only what they act on</h2>
-      <p class="lead">The same building data drives every screen, so every screen agrees on every number. Each one ends in an action with a rupee or kilowatt value. These are working screens: tap them.</p>
+      <p class="lead">Four screens, one set of numbers. They work, so tap them.</p>
     </div>
     <div class="layout" data-stake>
       <div class="people" role="tablist" aria-label="Choose a person">
         {people.map((p, i) => (
           <button role="tab" id={`tab-${p.key}`} aria-controls={`pane-${p.key}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-tab={p.key}>
-            <span class="cap">{p.device}</span>
             <strong>{p.role}</strong>
-            <span class="who small">{p.who}</span>
             <span class="act small">{p.action}</span>
           </button>
         ))}

@@ -9,14 +9,14 @@ const n0 = (v: number) => Math.round(v).toLocaleString("en-IN");
 <div class="mach">
   <table>
     <caption class="sr-only">Electricity a year for each shared air-conditioning machine, and the part spent on empty rooms</caption>
-    <thead><tr><th>Shared AC machine</th><th>Electricity a year, kWh</th><th class="r">Spent on empty rooms</th></tr></thead>
+    <thead><tr><th>Shared AC</th><th>Electricity in a year</th><th class="r">On empty rooms</th></tr></thead>
     <tbody>
       {shared.map((m) => {
         const pn = (100 * m.yearNormal.kwhEmpty) / m.yearNormal.kwh, ps = (100 * m.yearSetu.kwhEmpty) / m.yearSetu.kwh;
         const [id, ...rest] = m.name.split(" ");
         return (
           <tr class={pn > 50 ? "worst" : ""}>
-            <td><strong>{rest.join(" ").replace(/^./, (c) => c.toUpperCase())}</strong><span class="cap">{id.replace("VRF-", "Machine ")}, {m.rooms.length} rooms</span></td>
+            <td><strong>{rest.join(" ").replace(/^./, (c) => c.toUpperCase())}</strong><span class="cap">{id.replace("VRF-", "Machine ")}</span></td>
             <td class="bars">
               <span class="bar" title={`Normal: ${n0(m.yearNormal.kwh)} kWh`}><i class="u" style={`width:${(100 * (m.yearNormal.kwh - m.yearNormal.kwhEmpty)) / max}%`}></i><i class="e" style={`width:${(100 * m.yearNormal.kwhEmpty) / max}%`}></i></span>
               <span class="bar s" title={`With SETU: ${n0(m.yearSetu.kwh)} kWh`}><i class="u" style={`width:${(100 * (m.yearSetu.kwh - m.yearSetu.kwhEmpty)) / max}%`}></i><i class="e" style={`width:${(100 * m.yearSetu.kwhEmpty) / max}%`}></i></span>
@@ -33,17 +33,18 @@ const n0 = (v: number) => Math.round(v).toLocaleString("en-IN");
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: var(--t-cap); font-weight: 500; color: var(--text-2); padding: 0 0 var(--s2); }
   td { padding: var(--s2) var(--s3) var(--s2) 0; border-top: 1px solid var(--line); vertical-align: middle; font-size: var(--t-small); }
+  td:first-child, th { white-space: nowrap; }
   td strong { display: block; font-weight: 500; }
   .r { text-align: right; padding-right: 0; white-space: nowrap; }
-  .bars { width: 52%; }
+  .bars { width: 58%; }
   .bar { display: flex; height: 9px; margin: 3px 0; }
   .u { background: rgb(var(--ink) / 0.28); border-radius: 2px 0 0 2px; }
   .bar.s .u { background: rgb(var(--leaf)); }
-  .e { background: rgb(var(--heat)); border-radius: 0 2px 2px 0; }
-  .worst td { background: rgb(var(--heat) / 0.06); }
-  .worst .r { font-weight: 600; color: rgb(var(--heat)); }
+  .e { background: rgb(var(--gold)); border-radius: 0 2px 2px 0; }
+  .worst td { background: rgb(var(--gold) / 0.18); }
+  .worst .r { font-weight: 600; }
   .keys { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s4); }
   .keys i { display: inline-block; width: 10px; height: 10px; margin-right: var(--s1); vertical-align: -1px; background: rgb(var(--leaf)); border-radius: 2px; }
-  .keys .n { background: rgb(var(--ink) / 0.28); } .keys .e { background: rgb(var(--heat)); }
-  @media (max-width: 560px) { .bars { width: 38%; } }
+  .keys .n { background: rgb(var(--ink) / 0.28); } .keys .e { background: rgb(var(--gold)); }
+  @media (max-width: 560px) { .bars { width: 38%; } th { white-space: normal; vertical-align: bottom; } td { padding-right: var(--s2); } }
 </style>

@@ -1,77 +1,50 @@
 ---
 import Base from "../layouts/Base.astro";
-import Landscape from "../components/Landscape.astro";
 import DayStory from "../components/DayStory.astro";
 import Evidence from "../components/Evidence.astro";
-import RoomConsole from "../components/RoomConsole.astro";
 import Hardware from "../components/Hardware.astro";
-import Engines from "../components/Engines.astro";
 import Stakeholders from "../components/Stakeholders.astro";
-import Behaviours from "../components/Behaviours.astro";
 import Estimator from "../components/Estimator.astro";
 import Products from "../components/Products.astro";
 import TodayCity from "../components/TodayCity.astro";
 import Impact from "../components/Impact.astro";
 import Machines from "../components/Machines.astro";
 ---
-<Base title="SETU" description="Pay ₹12 per m² a month, save about ₹25, with nothing upfront. SETU stops everyday Indian buildings from cooling, lighting and powering empty rooms, and keeps people comfortable.">
+<Base landing title="SETU" description="Pay ₹12 per m² a month, save about ₹25, with nothing upfront. SETU stops everyday Indian buildings from cooling, lighting and powering empty rooms, and keeps people comfortable.">
   <TodayCity />
-  <section class="hero">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div>
-          <span class="eyebrow">For offices, bank branches, hostels and schools</span>
-          <h2 class="display">Pay ₹12. Save ₹25. Every m², every month.</h2>
-        </div>
-        <div class="side">
-          <p class="lead">SETU finds the electricity your building spends on empty rooms and stops it, using the ACs, lights and pumps you already have. Nothing upfront, and people stay comfortable. Figures are from our full-year model of a 5,000 m² office in New Delhi.</p>
-          <div class="actions">
-            <a href="/contact" class="btn btn-primary">Book a building assessment</a>
-            <a href="#impact" class="textlink">See where the ₹25 comes from</a>
-          </div>
-        </div>
-      </div>
-      <div class="art">
-        <Landscape id="hero-scene" mode="auto" startHour={6} />
-        <p class="cap hint">Tap any building or the substation to see what SETU does there.</p>
-      </div>
-    </div>
-  </section>
   <Impact />
   <Evidence />
   <DayStory />
 
-  <section class="section" id="room" aria-labelledby="room-title">
-    <div class="wrap">
-      <div class="head split">
-        <div>
-          <span class="eyebrow">Inside one room</span>
-          <h2 id="room-title">Every room gets its own comfort band</h2>
-        </div>
-        <p class="lead">A fixed 24 °C wastes cooling on mild days and empty rooms. SETU works out what people in each room will find comfortable, then runs the machine that cools it at its most efficient. This is the decision log of our model for one open-office room on a spring day in Delhi. Drag across the chart.</p>
-      </div>
-      <div class="reveal"><RoomConsole /></div>
-    </div>
-  </section>
-
   <section class="section" id="machines" aria-labelledby="mach-title">
     <div class="wrap mach-grid">
       <div>
-        <span class="eyebrow">The part others miss</span>
         <h2 id="mach-title">Rooms feel it. Machines pay for it.</h2>
-        <p class="lead">One outdoor machine usually cools five or six rooms. Turning one room off saves little if the machine keeps idling for the rest. So SETU senses every room, and decides machine by machine: run it at an efficient load, or leave it off.</p>
-        <p class="body">Each shared machine gets its own meter, which is how the meeting-room machine gets caught. The same meter finds dirty coils and low gas.</p>
+        <p class="lead">One outdoor machine cools five or six rooms. Switch one room off and it keeps running for the rest. So SETU senses every room, then decides machine by machine.</p>
       </div>
       <Machines />
+    </div>
+  </section>
+
+  <section class="sim" id="simulate" aria-labelledby="sim-title">
+    <div class="wrap">
+      <div class="sim-card on-dark">
+        <div class="sim-text">
+          <h2 id="sim-title">Run a whole building yourself</h2>
+          <p class="lead">Forty rooms, eleven AC machines, one hot day. Switch SETU on and off, send a grid event, or vote from your phone.</p>
+          <a href="/live" class="btn btn-demo btn-lg">Simulate a building</a>
+          <p class="small">Free, in your browser. No login.</p>
+        </div>
+        <a href="/live" class="shot" tabindex="-1" aria-hidden="true"><img src="/simulator.webp" alt="" width="1500" height="1100" loading="lazy" decoding="async" /></a>
+      </div>
     </div>
   </section>
 
   <section class="section" id="install" aria-labelledby="install-title">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">What we install</span>
-        <h2 id="install-title">It starts at the switchboard. No cameras, and your ACs stay as they are.</h2>
-        <p class="lead">A 30-day switchboard check comes first: meters go on, and you see where the electricity goes before anything is controlled. The rest is fitted floor by floor after hours, about 30 electrician days for a 5,000 m² office, by a licensed electrical contractor.</p>
+        <h2 id="install-title">Your ACs stay. No cameras.</h2>
+        <p class="lead">It starts with 30 days of meters at the switchboard, so you see your own waste first. The rest is fitted after hours by a licensed electrician.</p>
       </div>
       <Hardware />
     </div>
@@ -79,33 +52,11 @@ import Machines from "../components/Machines.astro";
 
   <Stakeholders />
 
-  <section class="section" id="engines" aria-labelledby="engines-title">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow">How it decides</span>
-        <h2 id="engines-title">Six engines around one model of your building</h2>
-        <p class="lead">Each engine does one job. Select one to see what it does and what it hands to the others.</p>
-      </div>
-      <Engines />
-    </div>
-  </section>
-
-  <section class="section" id="behaviours" aria-labelledby="beh-title">
-    <div class="wrap">
-      <div class="head">
-        <span class="eyebrow">Built for Indian buildings</span>
-        <h2 id="beh-title">Small rules that add up</h2>
-      </div>
-      <Behaviours />
-    </div>
-  </section>
-
   <section class="section" id="estimate" aria-labelledby="est-title">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">Who it is for</span>
-        <h2 id="est-title">What would SETU save in your building?</h2>
-        <p class="lead">Pick a building type and a city. Numbers come from our full-year model of that building on that city's real weather. Clinics, small hotels and housing societies follow the same patterns.</p>
+        <h2 id="est-title">What would it save in yours?</h2>
+        <p class="lead">Pick a building and a city. Every figure is a full-year simulation on that city's weather.</p>
       </div>
       <Estimator />
     </div>
@@ -114,38 +65,41 @@ import Machines from "../components/Machines.astro";
   <section class="section" id="plans" aria-labelledby="plans-title">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">How to start</span>
         <h2 id="plans-title">Look first. Subscribe only if the numbers hold.</h2>
       </div>
       <Products />
     </div>
   </section>
 
-  <section class="section closing">
-    <div class="wrap closing-grid">
-      <h2>Tell us about one building. We will send back what SETU would save there.</h2>
-      <div>
-        <p class="body">We look at 12 months of bills and a short walk-through checklist, then send a building-specific estimate with the numbers behind it.</p>
-        <a href="/contact" class="btn btn-primary">Book a building assessment</a>
+  <section class="closing on-dark">
+    <div class="wrap">
+      <h2>Cooler rooms.<br />Lower bills.<br />A calmer grid.</h2>
+      <p class="lead">From the buildings India already has. Send us a year of bills and we will send back what SETU would save.</p>
+      <div class="actions">
+        <a href="/live" class="btn btn-demo btn-lg">Simulate a building</a>
+        <a href="/contact" class="btn btn-quiet btn-lg">Book a building assessment</a>
       </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { padding: var(--s8) 0 var(--s6); }
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s7); align-items: end; margin-bottom: var(--s7); }
-  .display { font-size: var(--t-display); line-height: 1.02; letter-spacing: -0.035em; max-width: 14ch; }
-  .actions { display: flex; align-items: center; gap: var(--s5); margin-top: var(--s5); flex-wrap: wrap; }
-  .hint { margin-top: var(--s2); }
-  .split { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s7); align-items: end; }
-  .mach-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s7); align-items: center; }
-  .mach-grid .lead { margin: var(--s4) 0 var(--s3); }
-  @media (max-width: 960px) { .mach-grid { grid-template-columns: 1fr; } }
-  .closing { background: rgb(var(--leaf) / 0.06); }
-  .closing-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--s7); align-items: end; }
-  .closing-grid .body { margin-bottom: var(--s5); }
-  @media (max-width: 860px) { .split, .closing-grid { grid-template-columns: 1fr; gap: var(--s4); } }
-  @media (max-width: 1080px) { .display { font-size: var(--t-h1); } }
-  @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; gap: var(--s5); margin-bottom: var(--s6); } .hero { padding-top: var(--s6); } }
+  .mach-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--s8); align-items: center; }
+  .mach-grid .lead { margin-top: var(--s5); }
+  .sim { padding-top: 112px; }
+  .sim-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s7); align-items: end; border-radius: 20px; overflow: hidden; padding-left: var(--s8); }
+  .sim-text { align-self: center; display: grid; gap: var(--s5); justify-items: start; padding: var(--s8) 0; }
+  .sim-text .small { color: var(--text-2); }
+  .shot { display: block; margin-top: var(--s8); border-radius: 14px 0 0 0; overflow: hidden; box-shadow: 0 0 0 8px rgb(var(--ink) / 0.12); }
+  .shot img { width: 100%; height: auto; }
+  .closing { padding: var(--s10) 0; }
+  .closing .wrap { display: grid; gap: var(--s5); justify-items: start; }
+  .closing h2 { font-size: var(--t-display); line-height: 1.05; letter-spacing: -0.03em; max-width: 14ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s4); }
+  @media (max-width: 960px) {
+    .sim { padding-top: 72px; }
+    .mach-grid, .sim-card { grid-template-columns: 1fr; gap: var(--s6); }
+    .sim-card { padding-left: var(--s5); } .sim-text { padding: var(--s7) var(--s5) 0 0; } .shot { margin-top: 0; }
+    .closing { padding: var(--s9) 0; }
+  }
 </style>
